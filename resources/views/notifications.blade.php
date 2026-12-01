@@ -27,12 +27,12 @@
                 <i class="fa-solid fa-sliders"></i>
             </button>
         </div>
-        
+
         <p class="text-sm md:text-base text-gray-600 my-6">
             @if(isset($jumlahNotifBelumDikerjakan) && $jumlahNotifBelumDikerjakan > 0)
-                Kamu memiliki <span id="unread-count" class="font-bold text-black">{{ $jumlahNotifBelumDikerjakan }} Notifikasi</span> yang perlu dikerjakan hari ini
+                Kamu memiliki <span id="unread-count" class="font-bold text-black">{{ $jumlahNotifBelumDikerjakan }} Notifikasi</span> terbaru hari ini
             @else
-                Semua jadwal perawatan hari ini sudah selesai dikerjakan!
+                Tidak ada notifikasi baru hari ini.
             @endif
         </p>
 
@@ -41,16 +41,20 @@
             <!-- Hari ini -->
             <div>
                 <h2 class="text-lg md:text-xl font-bold text-black mb-6">Hari ini</h2>
-                
+
                 <div class="space-y-4">
                     @forelse($hariIni as $item)
-                    <a href="/jadwal-perawatan" data-notif-id="{{ $item['id'] }}" onclick="markAsRead(this)" class="flex items-center gap-4 p-3 rounded-2xl hover:bg-emerald-50/60 transition cursor-pointer group">
+                    <a href="{{ $item['url'] ?? '/jadwal-perawatan' }}" data-notif-id="{{ $item['id'] }}" onclick="markAsRead(this)" class="flex items-center gap-4 p-3 rounded-2xl hover:bg-emerald-50/60 transition cursor-pointer group">
                         <span class="red-dot w-3 h-3 bg-red-500 rounded-full shrink-0"></span>
                         <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center shrink-0 group-hover:bg-emerald-200 transition">
-                            <i class="fa-solid fa-seedling text-emerald-700 text-xl group-hover:text-emerald-900"></i>
+                            @if(($item['tipe'] ?? '') === 'konsultasi')
+                                <i class="fa-regular fa-comments text-emerald-700 text-xl group-hover:text-emerald-900"></i>
+                            @else
+                                <i class="fa-solid fa-seedling text-emerald-700 text-xl group-hover:text-emerald-900"></i>
+                            @endif
                         </div>
                         <p class="text-sm md:text-base text-gray-600 leading-tight">
-                            <span class="font-bold text-black">Panen Sukses</span> {{ $item['pesan'] }} - <span class="text-gray-400">{{ $item['waktu'] }}</span>
+                            <span class="font-bold text-black">{{ $item['label'] ?? 'Info Tanaman' }}</span> {{ $item['pesan'] }} - <span class="text-gray-400">{{ $item['waktu'] }}</span>
                         </p>
                     </a>
                     @empty
@@ -62,15 +66,19 @@
             <!-- Minggu ini -->
             <div>
                 <h2 class="text-lg md:text-xl font-bold text-black mb-6">Minggu ini</h2>
-                
+
                 <div class="space-y-4">
                     @forelse($mingguIni as $item)
-                    <a href="/jadwal-perawatan" data-notif-id="{{ $item['id'] }}" onclick="markAsRead(this)" class="flex items-center gap-4 p-3 pl-6 rounded-2xl hover:bg-gray-100 transition cursor-pointer group">
+                    <a href="{{ $item['url'] ?? '/jadwal-perawatan' }}" data-notif-id="{{ $item['id'] }}" onclick="markAsRead(this)" class="flex items-center gap-4 p-3 pl-6 rounded-2xl hover:bg-gray-100 transition cursor-pointer group">
                         <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center shrink-0 group-hover:bg-emerald-200 transition">
-                            <i class="fa-solid fa-seedling text-emerald-700 text-xl group-hover:text-emerald-900"></i>
+                            @if(($item['tipe'] ?? '') === 'konsultasi')
+                                <i class="fa-regular fa-comments text-emerald-700 text-xl group-hover:text-emerald-900"></i>
+                            @else
+                                <i class="fa-solid fa-seedling text-emerald-700 text-xl group-hover:text-emerald-900"></i>
+                            @endif
                         </div>
                         <p class="text-sm md:text-base text-gray-600 leading-tight">
-                            <span class="font-bold text-black">Panen Sukses</span> {{ $item['pesan'] }} - <span class="text-gray-400">{{ $item['waktu'] }}</span>
+                            <span class="font-bold text-black">{{ $item['label'] ?? 'Info Tanaman' }}</span> {{ $item['pesan'] }} - <span class="text-gray-400">{{ $item['waktu'] }}</span>
                         </p>
                     </a>
                     @empty

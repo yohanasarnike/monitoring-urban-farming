@@ -12,6 +12,16 @@ use Carbon\Carbon;
 
 class TanamanController extends Controller
 {
+    private function resolveUserId()
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return null;
+        }
+
+        return $user->id_pemilik_tanaman ?? $user->id_pemilik ?? Auth::id();
+    }
+
     public function create()
     {
         $daftarKriteria = KriteriaTanaman::all();
@@ -66,7 +76,6 @@ class TanamanController extends Controller
             $tanaman->tanggal_tanam
         )->startOfDay();
 
-        // Ambil catatan yang benar-benar sudah disimpan.
         $catatanTersimpan = Perawatan::where(
             'id_pemilik_tanaman',
             $tanaman->id_pemilik_tanaman
@@ -75,7 +84,6 @@ class TanamanController extends Controller
             $tanaman->id_tanaman_ditanam
         )->get();
 
-        // Catatan aktual diprioritaskan daripada jadwal sementara.
         $tanggalSudahDicatat = $catatanTersimpan
             ->pluck('tanggal_perawatan')
             ->filter()
@@ -96,9 +104,6 @@ class TanamanController extends Controller
             $pemupukan = $hari > 0 && $hari % 7 === 0;
             $panen = $hari === $usiaPanen;
 
-            // Hari pertama sudah dicatat ketika tanaman ditambahkan.
-            // Jika sudah ada catatan pada tanggal ini, jangan membuat
-            // jadwal sementara duplikat untuk tanggal yang sama.
             if (in_array($tanggalFormat, $tanggalSudahDicatat)) {
                 continue;
             }
@@ -139,8 +144,6 @@ class TanamanController extends Controller
                 continue;
             }
 
-            // Objek ini hanya digunakan untuk tampilan.
-            // Tidak ada Perawatan::create() di bagian ini.
             $jadwal->push((object) [
                 'id_jadwal' => null,
                 'id_pemilik_tanaman' => $tanaman->id_pemilik_tanaman,
@@ -171,12 +174,10 @@ class TanamanController extends Controller
         $hasil = collect();
 
         foreach ($tanamanAktif as $tanaman) {
-            // Jadwal sementara yang belum memiliki catatan.
             $hasil = $hasil->merge(
                 $this->generateJadwalTanaman($tanaman)
             );
 
-            // Catatan aktual yang benar-benar tersimpan.
             $catatan = Perawatan::with('tanaman')
                 ->where('id_pemilik_tanaman', $idPemilik)
                 ->where(
@@ -198,14 +199,63 @@ class TanamanController extends Controller
     }
 
     /**
+     * Menghitung jumlah notifikasi terbaru hari ini (balasan admin + perawatan + estimasi panen).
+     */
+    private function hitungNotifikasiHariIni($idPemilik, $tanamanAktif, $jadwalPerawatan)
+    {
+        if (!$idPemilik) {
+            return 0;
+        }
+
+        $today = Carbon::today();
+
+        $balasanKonsultasi = DB::table('konsultasi')
+            ->where('id_pemilik_tanaman', $idPemilik)
+            ->whereNotNull('jawaban_konsultasi')
+            ->where('jawaban_konsultasi', '!=', '')
+            ->get();
+
+        $jumlahBalasan = 0;
+        foreach ($balasanKonsultasi as $balas) {
+            $tgl = !empty($balas->waktu_konsultasi)
+                ? Carbon::parse($balas->waktu_konsultasi)
+                : Carbon::now();
+
+            if ($tgl->isToday()) {
+                $jumlahBalasan++;
+            }
+        }
+
+        $jumlahPerawatanHariIni = $jadwalPerawatan->filter(function ($item) {
+            if (empty($item->tanggal_perawatan)) {
+                return false;
+            }
+            return Carbon::parse($item->tanggal_perawatan)->isToday();
+        })->count();
+
+        $jumlahPanen = 0;
+        foreach ($tanamanAktif as $tanaman) {
+            $kriteria = $this->ambilKriteria($tanaman->jenis_bibit);
+            if (!empty($tanaman->tanggal_tanam) && $kriteria && !empty($kriteria->usia_panen)) {
+                $estimasiPanen = Carbon::parse($tanaman->tanggal_tanam)->addDays((int) $kriteria->usia_panen);
+                $sisaHari = $today->diffInDays($estimasiPanen, false);
+                if ($sisaHari >= 0 && $sisaHari <= 3) {
+                    $jumlahPanen++;
+                }
+            }
+        }
+
+        return $jumlahBalasan + $jumlahPerawatanHariIni + $jumlahPanen;
+    }
+
+    /**
      * Dashboard.
      */
     public function index()
     {
         $user = Auth::user();
-        $idPemilik = Auth::id();
+        $idPemilik = $this->resolveUserId();
 
-        
         if ($user && strtolower($user->ROLE ?? '') === 'admin') {
             return redirect()->route('admin.dashboard');
         }
@@ -215,28 +265,26 @@ class TanamanController extends Controller
             $idPemilik
         )->get();
 
-        // if ($tanamanAktif->isEmpty()) {
-        //     return redirect('/tanaman/tambah')
-        //         ->with(
-        //             'info',
-        //             'Silakan tambahkan tanaman pertama kamu terlebih dahulu.'
-        //         );
-        // }
-
         if ($idPemilik && $tanamanAktif->isEmpty() && !session()->has('sudah_cek_tanaman')) {
             session(['sudah_cek_tanaman' => true]);
             return redirect('/tanaman/tambah');
         }
-
 
         $jadwalPerawatan = $this->ambilSemuaJadwal(
             $tanamanAktif,
             $idPemilik
         );
 
+        $jumlahNotifBelumDikerjakan = $this->hitungNotifikasiHariIni(
+            $idPemilik,
+            $tanamanAktif,
+            $jadwalPerawatan
+        );
+
         return view('dashboard', compact(
             'tanamanAktif',
-            'jadwalPerawatan'
+            'jadwalPerawatan',
+            'jumlahNotifBelumDikerjakan'
         ));
     }
 
@@ -259,7 +307,7 @@ class TanamanController extends Controller
             'kondisi_tanaman' => 'required|string',
         ]);
 
-        $idPemilik = Auth::id();
+        $idPemilik = $this->resolveUserId();
 
         $kriteria = $this->ambilKriteria($request->jenis_bibit);
 
@@ -282,7 +330,6 @@ class TanamanController extends Controller
                 'lokasi_tanam' => $request->lokasi_tanam,
             ]);
 
-            // Simpan hanya catatan penanaman awal.
             Perawatan::create([
                 'id_pemilik_tanaman' => $idPemilik,
                 'id_tanaman_ditanam' => $tanaman->id_tanaman_ditanam,
@@ -311,7 +358,7 @@ class TanamanController extends Controller
      */
     public function jadwalIndex(Request $request, $id = null)
     {
-        $idPemilik = Auth::id();
+        $idPemilik = $this->resolveUserId();
 
         $id = $request->query('id', $id);
 
@@ -329,7 +376,6 @@ class TanamanController extends Controller
                 (int) $id
             );
 
-            // Jangan mengizinkan filter tanaman milik pengguna lain.
             if (!$tanamanPilih) {
                 abort(404);
             }
@@ -398,9 +444,8 @@ class TanamanController extends Controller
             'status' => 'nullable|in:Selesai',
         ]);
 
-        $idPemilik = Auth::id();
+        $idPemilik = $this->resolveUserId();
 
-        // Pastikan tanaman memang milik pengguna yang sedang login.
         $tanaman = TanamanDitanam::where(
             'id_tanaman_ditanam',
             $request->id_tanaman_ditanam
@@ -410,7 +455,6 @@ class TanamanController extends Controller
         )->firstOrFail();
 
         if ((int) $id > 0) {
-            // Perbarui catatan yang sudah tersimpan.
             $perawatan = Perawatan::where(
                 'id_jadwal',
                 $id
@@ -422,7 +466,6 @@ class TanamanController extends Controller
                 $tanaman->id_tanaman_ditanam
             )->firstOrFail();
         } else {
-            // Jadwal sementara baru dibuat menjadi catatan saat disimpan.
             $perawatan = Perawatan::firstOrNew([
                 'id_pemilik_tanaman' => $idPemilik,
                 'id_tanaman_ditanam' => $tanaman->id_tanaman_ditanam,
@@ -459,8 +502,6 @@ class TanamanController extends Controller
         }
 
         if ($request->filled('catatan_harian')) {
-            // Catatan disimpan di kolom keterangan karena struktur
-            // tabel yang diberikan tidak memiliki kolom catatan_harian.
             $perawatan->keterangan = $request->catatan_harian;
         }
 

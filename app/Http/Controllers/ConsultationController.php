@@ -7,29 +7,37 @@ use App\Models\Konsultasi;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Contracts\Encryption\DecryptException;
+use Carbon\Carbon;
 
 class ConsultationController extends Controller
 {
+    private function resolveUserId()
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return null;
+        }
+
+        return $user->id_pemilik_tanaman ?? $user->id_pemilik ?? Auth::id();
+    }
+
     public function index()
     {
         if (!Auth::check()) {
             return redirect()->route('login');
         }
 
-        // Ambil ID pemilik tanaman yang sedang login (isolasi per akun)
-        $userId = Auth::user()->id_pemilik_tanaman ?? Auth::user()->id_pemilik ?? Auth::id();
+        $userId = $this->resolveUserId();
 
         $messages = Konsultasi::where('id_pemilik_tanaman', $userId)
             ->orderBy('id_konsultasi', 'asc')
             ->get();
 
-        // Dekripsi pesan sebelum ditampilkan ke halaman chat user
         foreach ($messages as $msg) {
             if (!empty($msg->pertanyaan_konsultasi)) {
                 try {
                     $msg->pertanyaan_konsultasi = Crypt::decryptString($msg->pertanyaan_konsultasi);
                 } catch (DecryptException $e) {
-                    // Tetap tampilkan apa adanya jika data lama belum terenkripsi
                 }
             }
 
@@ -37,7 +45,6 @@ class ConsultationController extends Controller
                 try {
                     $msg->jawaban_konsultasi = Crypt::decryptString($msg->jawaban_konsultasi);
                 } catch (DecryptException $e) {
-                    // Tetap tampilkan apa adanya jika data lama belum terenkripsi
                 }
             }
         }
@@ -58,14 +65,14 @@ class ConsultationController extends Controller
             'message' => 'required|string|max:2000',
         ]);
 
-        // Ambil ID pemilik tanaman yang sedang login
-        $userId = Auth::user()->id_pemilik_tanaman ?? Auth::user()->id_pemilik ?? Auth::id();
+        $userId = $this->resolveUserId();
         $plainText = $request->message;
 
-        // Simpan ke database dalam bentuk terenkripsi (AES-256-CBC Laravel)
         $konsultasi = Konsultasi::create([
             'id_pemilik_tanaman'    => $userId,
             'pertanyaan_konsultasi' => Crypt::encryptString($plainText),
+            'waktu_konsultasi'      => Carbon::now(),
+            'status'                => 'belum_ditangani',
         ]);
 
         return response()->json([
@@ -73,7 +80,7 @@ class ConsultationController extends Controller
             'message' => 'Pesan berhasil dikirim dan dienkripsi',
             'data'    => [
                 'id'      => $konsultasi->id_konsultasi,
-                'message' => $plainText, // Kembalikan plaintext ke layar pengirim
+                'message' => $plainText,
             ]
         ]);
     }
