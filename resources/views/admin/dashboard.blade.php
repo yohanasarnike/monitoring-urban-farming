@@ -13,7 +13,6 @@
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <link rel="stylesheet" href="{{ asset('css/dashboardUtama.css') }}">
 
     <style>
         body {
@@ -264,7 +263,7 @@
         <div class="features-grid">
             <a href="/kelola-data" class="feature-card">
                 <div class="feature-icon">
-                    <i class="fa-regular fa-calendar-days"></i>
+                    <i class="fa-solid fa-seedling"></i>
                 </div>
                 <h3>Kelola Data Tanaman</h3>
                 <p>Kelola data tanaman</p>
