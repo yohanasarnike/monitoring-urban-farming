@@ -367,6 +367,10 @@ class AdminController extends Controller
                 'status' => $request->status,
             ]);
 
+        if ($request->status === 'berjalan') {
+            return redirect()->route('admin.konsultasi.chat', $userId);
+        }
+
         $redirectTab = in_array($request->status, ['selesai', 'ditolak']) ? 'selesai' : $request->status;
 
         return redirect()
@@ -404,30 +408,13 @@ class AdminController extends Controller
         $plainReply = $request->message;
         $encryptedReply = Crypt::encryptString($plainReply);
 
-        $unanswered = Konsultasi::where('id_pemilik_tanaman', $userId)
-            ->whereNotNull('pertanyaan_konsultasi')
-            ->where(function ($q) {
-                $q->whereNull('jawaban_konsultasi')
-                  ->orWhere('jawaban_konsultasi', '');
-            })
-            ->orderBy('id_konsultasi', 'asc')
-            ->first();
-
-        if ($unanswered) {
-            $unanswered->update([
-                'jawaban_konsultasi' => $encryptedReply,
-                'status'             => 'berjalan',
-            ]);
-            $recordId = $unanswered->id_konsultasi;
-        } else {
-            $baru = Konsultasi::create([
-                'id_pemilik_tanaman' => $userId,
-                'jawaban_konsultasi' => $encryptedReply,
-                'waktu_konsultasi'   => Carbon::now(),
-                'status'             => 'berjalan',
-            ]);
-            $recordId = $baru->id_konsultasi;
-        }
+        $baru = Konsultasi::create([
+            'id_pemilik_tanaman'    => $userId,
+            'pertanyaan_konsultasi' => null,
+            'jawaban_konsultasi'    => $encryptedReply,
+            'waktu_konsultasi'      => Carbon::now(),
+            'status'                => 'berjalan',
+        ]);
 
         DB::table('konsultasi')
             ->where('id_pemilik_tanaman', $userId)
@@ -436,7 +423,7 @@ class AdminController extends Controller
         return response()->json([
             'status' => 'success',
             'data'   => [
-                'id'      => $recordId,
+                'id'      => $baru->id_konsultasi,
                 'message' => $plainReply,
             ]
         ]);

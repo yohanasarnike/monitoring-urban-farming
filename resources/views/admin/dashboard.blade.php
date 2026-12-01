@@ -87,26 +87,6 @@
             position: relative;
         }
 
-        .nav-notification {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .nav-notification i {
-            font-size: 20px;
-        }
-
-        .notification-dot {
-            position: absolute;
-            top: -4px;
-            right: -6px;
-            width: 10px;
-            height: 10px;
-            background-color: #ff4d5a;
-            border-radius: 50%;
-        }
-
         .profile-wrapper {
             position: relative;
         }
@@ -213,14 +193,6 @@
 
         <div class="nav-links">
             <a href="{{ route('admin.dashboard') }}" class="active">Beranda</a>
-
-            <a href="{{ route('admin.konsultasi') }}" class="nav-notification">
-                <i class="fa-regular fa-bell"></i>
-                Notifikasi
-                @if(isset($konsultasiBaru) && $konsultasiBaru > 0)
-                    <span class="notification-dot"></span>
-                @endif
-            </a>
 
             <div class="profile-wrapper">
                 <a href="#" class="nav-profile" onclick="event.preventDefault(); toggleProfile();">
