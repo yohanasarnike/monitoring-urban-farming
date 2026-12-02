@@ -278,12 +278,17 @@
                 <p>Pantau tanaman setiap pengguna</p>
             </a>
 
-             <a href="" class="feature-card">
+            <a href="{{ route('admin.konsultasi') }}" class="feature-card">
+                @if(isset($konsultasiBaru) && $konsultasiBaru > 0)
+                    <span class="card-badge">{{ $konsultasiBaru }} Baru</span>
+                @endif
                 <div class="feature-icon">
                     <i class="fa-regular fa-comments"></i>
                 </div>
-                <h3>Konsultasi</h3>
-                <p>Diskusikan kendala pertumbuhan tanaman</p>
+                <h3>Konsultasi Masuk</h3>
+                <p>
+                    Terima dan balas pesan konsultasi tanaman dari pengguna secara realtime.
+                </p>
             </a>
         </div>
     </div>
