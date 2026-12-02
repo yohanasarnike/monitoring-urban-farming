@@ -722,17 +722,6 @@
                 </div>
 
 
-                <div class="filter-group date-group">
-
-                    <label for="tanggal">Tanggal</label>
-
-                    <input
-                        type="date"
-                        name="tanggal"
-                        id="tanggal"
-                        value="{{ request('tanggal') }}">
-
-                </div>
 
 
                 <button type="submit" class="btn-filter">
