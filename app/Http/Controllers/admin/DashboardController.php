@@ -30,16 +30,163 @@ class DashboardController extends Controller
         return view('tanaman.kelolaDataTanaman', compact('dataTanaman'));
     }
 
+    // public function storeKriteria(Request $request)
+    // {
+    //     $validated = $request->validate([
+    //         'nama_tanaman' => 'required|string|max:150',
+    //         'usia_panen'   => 'nullable|numeric',
+    //         'pH_min'       => 'nullable|numeric',
+    //         'pH_max'       => 'nullable|numeric',
+    //         'suhu_min'     => 'nullable|numeric',
+    //         'suhu_max'     => 'nullable|numeric',
+    //     ]);
+
+    //     KriteriaTanaman::create($validated);
+
+    //     return redirect()->route('admin.kelola-data')
+    //         ->with('success', 'Data tanaman berhasil ditambahkan ke database.');
+    // }
+
+    // public function updateKriteria(Request $request, $id)
+    // {
+    //     $validated = $request->validate([
+    //         'nama_tanaman' => 'required|string|max:150',
+    //         'usia_panen'   => 'nullable|numeric',
+    //         'pH_min'       => 'nullable|numeric',
+    //         'pH_max'       => 'nullable|numeric',
+    //         'suhu_min'     => 'nullable|numeric',
+    //         'suhu_max'     => 'nullable|numeric',
+    //     ]);
+
+    //     $tanaman = KriteriaTanaman::findOrFail($id);
+    //     $tanaman->update($validated);
+
+    //     return redirect()->route('admin.kelola-data')
+    //         ->with('success', 'Data tanaman berhasil diperbarui di database.');
+    // }
+
+    // public function storeKriteria(Request $request)
+    // {
+    //     $validated = $request->validate([
+    //         'nama_tanaman' => 'required|string|max:150',
+    //         'usia_panen'   => 'nullable|numeric',
+    //         'pH_min'       => 'nullable|numeric',
+    //         'pH_max'       => 'nullable|numeric',
+    //         'suhu_min'     => 'nullable|numeric',
+    //         'suhu_max'     => 'nullable|numeric',
+    //     ], [
+    //         'nama_tanaman.required' => 'Nama tanaman wajib diisi.',
+    //     ]);
+
+
+    //     $namaRapih = trim($validated['nama_tanaman']);
+
+    //     $sudahAda = KriteriaTanaman::whereRaw(
+    //         'LOWER(TRIM(nama_tanaman)) = ?',
+    //         [strtolower($namaRapih)]
+    //     )->exists();
+
+    //     if ($sudahAda) {
+    //         return back()
+    //             ->withInput()
+    //             ->withErrors([
+    //                 'nama_tanaman' => 'Tanaman "' . $namaRapih . '" sudah ada di database, tidak bisa ditambahkan lagi.',
+    //             ]);
+    //     }
+        
+
+    //     $validated['nama_tanaman'] = $namaRapih;
+
+    //     KriteriaTanaman::create($validated);
+
+    //     return redirect()->route('admin.kelola-data')
+    //         ->with('success', 'Data tanaman berhasil ditambahkan ke database.');
+    // }
+
+    // public function updateKriteria(Request $request, $id)
+    // {
+    //     $validated = $request->validate([
+    //         'nama_tanaman' => 'required|string|max:150',
+    //         'usia_panen'   => 'nullable|numeric',
+    //         'pH_min'       => 'nullable|numeric',
+    //         'pH_max'       => 'nullable|numeric',
+    //         'suhu_min'     => 'nullable|numeric',
+    //         'suhu_max'     => 'nullable|numeric',
+    //     ], [
+    //         'nama_tanaman.required' => 'Nama tanaman wajib diisi.',
+    //     ]);
+
+    //     $tanaman = KriteriaTanaman::findOrFail($id);
+    //     $namaRapih = trim($validated['nama_tanaman']);
+
+    //     $sudahAda = KriteriaTanaman::whereRaw(
+    //         'LOWER(TRIM(nama_tanaman)) = ?',
+    //         [strtolower($namaRapih)]
+    //     )
+    //         ->where('id_tanaman', '!=', $id)
+    //         ->exists();
+
+    //     if ($sudahAda) {
+    //         return back()
+    //             ->withInput()
+    //             ->withErrors([
+    //                 'nama_tanaman' => 'Nama tanaman "' . $namaRapih . '" sudah digunakan oleh data lain.',
+    //             ]);
+    //     }
+
+    //     $validated['nama_tanaman'] = $namaRapih;
+    //     $tanaman->update($validated);
+
+    //     return redirect()->route('admin.kelola-data')
+    //         ->with('success', 'Data tanaman berhasil diperbarui di database.');
+    // }
+
     public function storeKriteria(Request $request)
     {
         $validated = $request->validate([
             'nama_tanaman' => 'required|string|max:150',
-            'usia_panen'   => 'nullable|numeric',
-            'pH_min'       => 'nullable|numeric',
-            'pH_max'       => 'nullable|numeric',
-            'suhu_min'     => 'nullable|numeric',
-            'suhu_max'     => 'nullable|numeric',
+            'usia_panen'   => 'required|integer|min:1',
+            'pH_min'       => 'required|numeric|min:0|max:14',
+            'pH_max'       => 'required|numeric|min:0|max:14|gte:pH_min',
+            'suhu_min'     => 'required|numeric',
+            'suhu_max'     => 'required|numeric|gte:suhu_min',
+        ], [
+            'nama_tanaman.required' => 'Nama tanaman wajib diisi.',
+            'usia_panen.required'   => 'Usia panen wajib diisi.',
+            'usia_panen.integer'    => 'Usia panen harus berupa angka bulat.',
+            'usia_panen.min'      => 'Usia panen minimal 1 hari.',
+            'pH_min.required'       => 'pH Min wajib diisi.',
+            'pH_min.numeric'        => 'pH Min harus berupa angka.',
+            'pH_min.min'            => 'pH Min minimal 0.',
+            'pH_min.max'            => 'pH Min maksimal 14.',
+            'pH_max.required'       => 'pH Max wajib diisi.',
+            'pH_max.numeric'        => 'pH Max harus berupa angka.',
+            'pH_max.min'            => 'pH Max minimal 0.',
+            'pH_max.max'            => 'pH Max maksimal 14.',
+            'pH_max.gte'            => 'pH Max harus lebih besar atau sama dengan pH Min.',
+            'suhu_min.required'     => 'Suhu Min wajib diisi.',
+            'suhu_min.numeric'      => 'Suhu Min harus berupa angka.',
+            'suhu_max.required'     => 'Suhu Max wajib diisi.',
+            'suhu_max.numeric'      => 'Suhu Max harus berupa angka.',
+            'suhu_max.gte'          => 'Suhu Max harus lebih besar atau sama dengan Suhu Min.',
         ]);
+
+        $namaRapih = trim($validated['nama_tanaman']);
+
+        $sudahAda = KriteriaTanaman::whereRaw(
+            'LOWER(TRIM(nama_tanaman)) = ?',
+            [strtolower($namaRapih)]
+        )->exists();
+
+        if ($sudahAda) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'nama_tanaman' => 'Tanaman "' . $namaRapih . '" sudah ada di database, tidak bisa ditambahkan lagi.',
+                ]);
+        }
+
+        $validated['nama_tanaman'] = $namaRapih;
 
         KriteriaTanaman::create($validated);
 
@@ -51,14 +198,51 @@ class DashboardController extends Controller
     {
         $validated = $request->validate([
             'nama_tanaman' => 'required|string|max:150',
-            'usia_panen'   => 'nullable|numeric',
-            'pH_min'       => 'nullable|numeric',
-            'pH_max'       => 'nullable|numeric',
-            'suhu_min'     => 'nullable|numeric',
-            'suhu_max'     => 'nullable|numeric',
+            'usia_panen'   => 'required|integer|min:1',
+            'pH_min'       => 'required|numeric|min:0|max:14',
+            'pH_max'       => 'required|numeric|min:0|max:14|gte:pH_min',
+            'suhu_min'     => 'required|numeric',
+            'suhu_max'     => 'required|numeric|gte:suhu_min',
+        ], [
+            'nama_tanaman.required' => 'Nama tanaman wajib diisi.',
+            'usia_panen.required'   => 'Usia panen wajib diisi.',
+            'usia_panen.integer'    => 'Usia panen harus berupa angka bulat.',
+            'usia_panen.min'      => 'Usia panen minimal 1 hari.',
+            'pH_min.required'       => 'pH Min wajib diisi.',
+            'pH_min.numeric'        => 'pH Min harus berupa angka.',
+            'pH_min.min'            => 'pH Min minimal 0.',
+            'pH_min.max'            => 'pH Min maksimal 14.',
+            'pH_max.required'       => 'pH Max wajib diisi.',
+            'pH_max.numeric'        => 'pH Max harus berupa angka.',
+            'pH_max.min'            => 'pH Max minimal 0.',
+            'pH_max.max'            => 'pH Max maksimal 14.',
+            'pH_max.gte'            => 'pH Max harus lebih besar atau sama dengan pH Min.',
+            'suhu_min.required'     => 'Suhu Min wajib diisi.',
+            'suhu_min.numeric'      => 'Suhu Min harus berupa angka.',
+            'suhu_max.required'     => 'Suhu Max wajib diisi.',
+            'suhu_max.numeric'      => 'Suhu Max harus berupa angka.',
+            'suhu_max.gte'          => 'Suhu Max harus lebih besar atau sama dengan Suhu Min.',
         ]);
 
         $tanaman = KriteriaTanaman::findOrFail($id);
+        $namaRapih = trim($validated['nama_tanaman']);
+
+        $sudahAda = KriteriaTanaman::whereRaw(
+            'LOWER(TRIM(nama_tanaman)) = ?',
+            [strtolower($namaRapih)]
+        )
+            ->where('id_tanaman', '!=', $id)
+            ->exists();
+
+        if ($sudahAda) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'nama_tanaman' => 'Nama tanaman "' . $namaRapih . '" sudah digunakan oleh data lain.',
+                ]);
+        }
+
+        $validated['nama_tanaman'] = $namaRapih;
         $tanaman->update($validated);
 
         return redirect()->route('admin.kelola-data')

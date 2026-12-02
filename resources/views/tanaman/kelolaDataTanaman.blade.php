@@ -18,24 +18,10 @@
 
 <body class="bg-slate-50 min-h-screen flex flex-col">
 
-
-    <!-- TOP NAVBAR -->
-    <!-- <header class="bg-[#0b3b24] text-white px-6 md:px-10 h-16 flex items-center justify-between shadow-md">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 font-bold text-base tracking-wide hover:text-emerald-200 transition">
-            <span class="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center text-sm border border-green-400">🌱</span>
-            <span>Urban Farming</span>
-        </a>
-
-        <div class="flex items-center gap-4 text-sm">
-
-            <span class="text-emerald-200 font-medium">Hy, Admin</span>
-        </div>
-    </header> -->
-
     <!-- KONTEN UTAMA -->
     <main class="flex-1 p-6 md:p-10 max-w-6xl w-full mx-auto">
 
-<!-- Banner Judul Halaman -->
+        <!-- Banner Judul Halaman -->
         <div class="bg-[#2d936c] text-white rounded-2xl px-6 py-5 shadow-md flex items-center gap-4 mb-6">
             <a href="{{ route('admin.dashboard') }}"
                title="Kembali ke Dashboard"
@@ -171,7 +157,8 @@
 
                     <div>
                         <label class="block font-semibold text-gray-700 mb-1">Usia Panen (Hari)</label>
-                        <input type="number" name="usia_panen" id="usia_panen"
+                        <!-- DIUBAH: tambah required -->
+                        <input type="number" name="usia_panen" id="usia_panen" required
                             class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#2d6a4f]"
                             placeholder="Contoh: 30">
                     </div>
@@ -179,13 +166,15 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block font-semibold text-gray-700 mb-1">pH Min</label>
-                            <input type="number" step="0.01" name="pH_min" id="pH_min"
+                            <!-- DIUBAH: tambah required -->
+                            <input type="number" step="0.01" name="pH_min" id="pH_min" required
                                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#2d6a4f]"
                                 placeholder="5.50">
                         </div>
                         <div>
                             <label class="block font-semibold text-gray-700 mb-1">pH Max</label>
-                            <input type="number" step="0.01" name="pH_max" id="pH_max"
+                            <!-- DIUBAH: tambah required -->
+                            <input type="number" step="0.01" name="pH_max" id="pH_max" required
                                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#2d6a4f]"
                                 placeholder="6.50">
                         </div>
@@ -194,13 +183,15 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block font-semibold text-gray-700 mb-1">Suhu Min (°C)</label>
-                            <input type="number" step="0.01" name="suhu_min" id="suhu_min"
+                            <!-- DIUBAH: tambah required -->
+                            <input type="number" step="0.01" name="suhu_min" id="suhu_min" required
                                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#2d6a4f]"
                                 placeholder="18.00">
                         </div>
                         <div>
                             <label class="block font-semibold text-gray-700 mb-1">Suhu Max (°C)</label>
-                            <input type="number" step="0.01" name="suhu_max" id="suhu_max"
+                            <!-- DIUBAH: tambah required -->
+                            <input type="number" step="0.01" name="suhu_max" id="suhu_max" required
                                 class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#2d6a4f]"
                                 placeholder="30.00">
                         </div>
