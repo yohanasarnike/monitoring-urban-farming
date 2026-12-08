@@ -220,7 +220,7 @@
             }
 
             table {
-                min-width: 450px;
+                min-width: 550px;
             }
         }
     </style>
@@ -311,6 +311,7 @@
                         <th>Minggu</th>
                         <th>Tinggi Tanaman</th>
                         <th>Tanggal Pengukuran</th>
+                        <th>Tanggal Update</th>
                     </tr>
                 </thead>
 
@@ -326,21 +327,29 @@
                         </td>
 
                         <td>
-                            {{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y') }}
+                            {{ $item->tanggal
+                                ? \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y')
+                                : '-' }}
+                        </td>
+
+                        <td>
+                            {{ $item->tanggal_update
+                                ? \Carbon\Carbon::parse($item->tanggal_update)->format('d M Y, H:i')
+                                : '-' }}
                         </td>
                     </tr>
 
                     @empty
 
                     <tr>
-                        <td colspan="3" class="empty">
+                        <td colspan="4" class="empty">
                             Belum ada data perkembangan tanaman.
                         </td>
                     </tr>
 
                     @endforelse
 
-                </body>
+                </tbody>
 
             </table>
 

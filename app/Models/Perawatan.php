@@ -7,9 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Perawatan extends Model
 {
     protected $table = 'perawatan';
-
     protected $primaryKey = 'id_jadwal';
-
     public $timestamps = false;
 
     protected $fillable = [
@@ -25,9 +23,9 @@ class Perawatan extends Model
         'kelembapan',
         'keterangan',
         'status',
+        'tanggal_update',
     ];
 
-    // Relasi ke tanaman yang dirawat
     public function tanaman()
     {
         return $this->belongsTo(
