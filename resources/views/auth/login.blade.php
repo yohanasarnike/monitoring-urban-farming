@@ -1,11 +1,15 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Sistem Monitoring Urban Farming</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -19,16 +23,15 @@
             width: 100%;
             height: 100%;
             margin: 0;
-            overflow: hidden;
         }
 
         body {
-            font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+            font-family: 'Poppins', sans-serif;
             color: #fff3ea;
+            overflow: hidden;
         }
 
-
-
+        /* BACKGROUND LOGIN */
         .login-page {
             position: relative;
             width: 100%;
@@ -41,80 +44,105 @@
             justify-content: space-between;
             gap: 40px;
 
-            padding: 60px 5%;
+            padding: 60px 7%;
             overflow: hidden;
 
-            background: linear-gradient(90deg,
-                rgba(16, 43, 35, 0.75) 0%,
-                rgba(16, 43, 35, 0.35) 60%,
-                rgba(16, 43, 35, 0.15) 100%),
-            url('{{ asset("img/login.jpeg") }}');
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(5, 28, 19, 0.88) 0%,
+                    rgba(8, 39, 26, 0.72) 48%,
+                    rgba(8, 39, 26, 0.48) 100%
+                ),
+                url('{{ asset("img/login.jpeg") }}');
+
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
         }
 
-
+        /* BRAND */
         .brand {
             position: absolute;
-            top: 25px;
+            top: 28px;
             left: 7%;
             z-index: 2;
 
-            font-family: 'Fraunces', Georgia, serif;
-            font-size: 24px;
-            font-weight: 800;
+            font-size: 23px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
             color: #fff3ea;
         }
 
+        /* INTRO */
         .intro {
             flex: 1;
             max-width: 520px;
             padding: 0;
+
+            animation: fadeLeft 1s ease forwards;
         }
 
         .intro-title {
             max-width: 600px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
 
-            font-size: clamp(48px, 4.5vw, 68px);
-            line-height: 1.1;
+            font-size: clamp(42px, 4.5vw, 62px);
+            line-height: 1.15;
             font-weight: 800;
+            letter-spacing: -2px;
             color: #fff3ea;
-            opacity: 0.90;
         }
 
         .intro-description {
-            max-width: 500px;
+            max-width: 470px;
 
-            font-size: 21px;
-            line-height: 1.6;
-            color: #cad1c8;
+            font-size: 17px;
+            line-height: 1.8;
+            font-weight: 400;
+            color: #d8e5d9;
         }
 
-
+        /* LOGIN CARD */
         .login-form {
-            width: 390px;
+            position: relative;
+            z-index: 2;
+
+            width: 420px;
             max-width: 100%;
-            padding: 38px 28px;
-            margin-right: 2%;
-            transform: translateX(-25px);
-            background: rgba(255, 242, 233, 0.88);
-            color: #40372c;
+            padding: 38px 32px;
 
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            border-radius: 24px;
+            margin-right: 0;
 
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+            background: rgba(241, 247, 235, 0.94);
+            color: #263b2e;
+
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 22px;
+
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.25);
+
+            animation: fadeUp 0.9s ease forwards;
         }
 
         .login-title {
             margin-bottom: 28px;
 
             text-align: center;
-            font-size: 27px;
-            font-weight: 800;
-            color: #40372c;
+            font-size: 25px;
+            font-weight: 700;
+            color: #263b2e;
+        }
+
+        /* PESAN VALIDASI */
+        .success-message {
+            padding: 12px;
+            margin-bottom: 16px;
+
+            border-radius: 10px;
+            background: #e0f2df;
+            color: #27633d;
+            font-size: 12px;
         }
 
         .error-message {
@@ -124,11 +152,12 @@
             border-radius: 10px;
             background: #ffe3e0;
             color: #a42323;
-            font-size: 13px;
+            font-size: 12px;
         }
 
+        /* FORM */
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 19px;
         }
 
         .form-group label {
@@ -137,8 +166,8 @@
             padding-left: 2px;
 
             font-size: 12px;
-            font-weight: 700;
-            color: #51483c;
+            font-weight: 600;
+            color: #344b39;
         }
 
         .input-box {
@@ -147,19 +176,19 @@
             gap: 10px;
 
             width: 100%;
-            min-height: 44px;
-            padding: 8px 11px;
+            min-height: 48px;
+            padding: 9px 13px;
 
             background: #fff;
-            border: 1px solid transparent;
-            border-radius: 9px;
+            border: 1px solid #e3e9df;
+            border-radius: 10px;
 
-            transition: border-color 0.2s, box-shadow 0.2s;
+            transition: all 0.25s ease;
         }
 
         .input-box:focus-within {
-            border-color: #8bc7a6;
-            box-shadow: 0 0 0 3px rgba(139, 199, 166, 0.22);
+            border-color: #7eae68;
+            box-shadow: 0 0 0 3px rgba(126, 174, 104, 0.17);
         }
 
         .input-icon {
@@ -170,7 +199,7 @@
 
             width: 24px;
             height: 24px;
-            color: #766853;
+            color: #58734e;
         }
 
         .input-icon svg,
@@ -191,13 +220,14 @@
 
             font-family: inherit;
             font-size: 13px;
-            color: #40372c;
+            color: #263b2e;
         }
 
         .input-box input::placeholder {
-            color: #9a8f86;
+            color: #9a9f96;
         }
 
+        /* TOGGLE PASSWORD */
         .toggle-password {
             display: flex;
             align-items: center;
@@ -207,10 +237,11 @@
             padding: 4px;
             border: none;
             background: transparent;
-            color: #285d48;
+            color: #386b4b;
             cursor: pointer;
         }
 
+        /* LUPA PASSWORD */
         .forgot-link {
             display: block;
             margin-top: -7px;
@@ -218,44 +249,59 @@
 
             text-align: right;
             font-size: 11px;
-            font-weight: 700;
-            color: #51483c;
+            font-weight: 600;
+            color: #496344;
             text-decoration: none;
+
+            transition: color 0.2s ease;
         }
 
         .forgot-link:hover {
+            color: #78a94c;
             text-decoration: underline;
         }
 
+        /* TOMBOL LOGIN */
         .btn-login {
             display: block;
             width: 100%;
-            min-height: 44px;
-            padding: 11px;
+            min-height: 47px;
+            padding: 12px;
 
-            border: 1px solid #75b59a;
-            border-radius: 9px;
+            border: 1px solid #83b65b;
+            border-radius: 10px;
 
-            background: #397f66;
+            background: #397f55;
             color: #fff;
+
             font-family: inherit;
             font-size: 13px;
-            font-weight: 800;
+            font-weight: 700;
             cursor: pointer;
 
-            transition: background 0.2s;
+            transition: all 0.3s ease;
         }
 
         .btn-login:hover {
-            background: #438c16;
+            background: #a5d85e;
+            color: #193c25;
+            border-color: #a5d85e;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(87, 143, 65, 0.25);
         }
 
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* PEMBATAS */
         .divider {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin: 20px 0;
-            color: #766853;
+            margin: 21px 0;
+
+            color: #7d887a;
             font-size: 12px;
         }
 
@@ -264,31 +310,38 @@
             content: '';
             flex: 1;
             height: 1px;
-            background: #c7bbae;
+            background: #d4ddcf;
         }
 
+        /* GOOGLE */
         .btn-google {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 9px;
+
             width: 100%;
-            min-height: 44px;
+            min-height: 47px;
             padding: 10px;
-            border: none;
-            border-radius: 9px;
+
+            border: 1px solid #e4e9e0;
+            border-radius: 10px;
+
             background: #fff;
-            color: #51483c;
+            color: #344b39;
+
             font-family: inherit;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
             text-decoration: none;
 
-            transition: background 0.2s;
+            transition: all 0.3s ease;
         }
 
         .btn-google:hover {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background: #f2f7ee;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08);
         }
 
         .btn-google svg {
@@ -296,40 +349,141 @@
             height: 20px;
         }
 
+        /* LINK REGISTER */
         .register-text {
-            margin-top: 20px;
+            margin-top: 21px;
 
             text-align: center;
             font-size: 11px;
-            font-weight: 700;
-            color: #51483c;
+            font-weight: 600;
+            color: #53604f;
         }
 
         .register-link {
-            color: #5a9f31;
+            color: #578c3c;
+            font-weight: 700;
             text-decoration: none;
+            transition: color 0.2s ease;
         }
 
         .register-link:hover {
+            color: #83b94e;
             text-decoration: underline;
         }
 
-        /* responsive deskop */
+        /* ANIMASI */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* RESPONSIVE DESKTOP */
         @media (max-width: 1024px) {
             .login-page {
-                padding: 0 2rem;
+                padding: 60px 4%;
+                gap: 25px;
             }
 
             .brand {
-                left: 2rem;
-            }
-
-            .intro {
-                margin-left: 0;
+                left: 4%;
             }
 
             .intro-title {
-                font-size: 3rem;
+                font-size: 43px;
+            }
+
+            .intro-description {
+                font-size: 15px;
+            }
+
+            .login-form {
+                width: 390px;
+                padding: 32px 25px;
+            }
+        }
+
+        /* RESPONSIVE HP */
+        @media (max-width: 768px) {
+            body {
+                overflow-y: auto;
+            }
+
+            .login-page {
+                min-height: 100vh;
+                height: auto;
+
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 30px;
+
+                padding: 100px 22px 35px;
+                overflow: visible;
+
+                background-position: center;
+            }
+
+            .brand {
+                top: 25px;
+                left: 25px;
+                font-size: 20px;
+            }
+
+            .intro {
+                flex: none;
+                width: 100%;
+                max-width: 420px;
+                text-align: center;
+            }
+
+            .intro-title {
+                font-size: 36px;
+                letter-spacing: -1px;
+                margin-bottom: 10px;
+            }
+
+            .intro-description {
+                font-size: 13px;
+                line-height: 1.7;
+            }
+
+            .login-form {
+                width: 100%;
+                max-width: 420px;
+                padding: 30px 23px;
+            }
+
+            .login-title {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .intro-title {
+                font-size: 30px;
+            }
+
+            .login-form {
+                padding: 27px 19px;
             }
         }
 
@@ -351,13 +505,12 @@
         <div class="brand">UrbanFarming</div>
 
         <div class="intro">
-            <h1 class="intro-title">Selamat Datang </h1>
+            <h1 class="intro-title">Selamat Datang</h1>
             <p class="intro-description">Mulai perjalanan menanam yang lebih mudah, teratur, dan berkelanjutan</p>
         </div>
 
         <div class="login-form">
             <h2 class="login-title">Masuk ke Akunmu</h2>
-
 
             <!-- pesan ketikan validasi berhasil -->
             @if (session('success'))
@@ -365,7 +518,6 @@
                 {{ session('success') }}
             </div>
             @endif
-
 
             <!-- pesan erro akan tampil ketika validasinya error -->
             @if ($errors->any())
@@ -471,12 +623,10 @@
             <!-- Link ke halaman registrasinya -->
             <div class="register-text">
                 Belum punya akun?
-                <a href="{{ route('register.submit') }}" class="register-link">Daftar &gt
-                </a>
+                <a href="{{ route('register.submit') }}" class="register-link">Daftar &gt;</a>
             </div>
         </div>
     </main>
-
 
     <script>
         function togglePassword() {
