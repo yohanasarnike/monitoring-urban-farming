@@ -343,13 +343,13 @@ class AdminController extends Controller
             );
         }
 
-        // Simpan kondisi, keterangan, dan tanggal update terbaru
+        // Admin hanya mengubah kondisi dan keterangan.
+        // Tanggal update tetap mengikuti aktivitas pengguna.
         DB::table('perawatan')
             ->where('id_jadwal', $id)
             ->update([
                 'kondisi' => $request->kondisi,
                 'keterangan' => $request->keterangan,
-                'tanggal_update' => Carbon::now(),
             ]);
 
         return back()->with(
