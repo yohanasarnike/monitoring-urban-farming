@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <title>Sistem Monitoring Urban Farming</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -526,27 +526,6 @@
                     </a>
 
                 </div>
-
-                <!-- Fitur Singkat -->
-                <div class="features" id="fitur">
-
-                    <div class="feature">
-                        <div class="feature-icon">🌱</div>
-                        <span>Pantau Pertumbuhan</span>
-                    </div>
-
-                    <div class="feature">
-                        <div class="feature-icon">📊</div>
-                        <span>Kelola Data Tanaman</span>
-                    </div>
-
-                    <div class="feature">
-                        <div class="feature-icon">💬</div>
-                        <span>Konsultasi Tanaman</span>
-                    </div>
-
-                </div>
-
             </div>
 
         </section>

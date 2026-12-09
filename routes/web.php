@@ -8,10 +8,15 @@ use App\Http\Controllers\TanamanController;
 use App\Http\Controllers\DashboardSistem;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Admin\DashboardController;
+
+
 // Redirect utama ke login
 Route::get('/', function () {
     return redirect()->route('login');
 });
+
+Route::get('/', [DashboardSistem::class, 'index'])
+    ->name('dashboard.sistem');
 
 // Autentikasi
 Route::get('/login', [AuthController::class, 'showLogin'])
@@ -33,8 +38,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::get('/dashboard', [TanamanController::class, 'index'])
     ->name('dashboard');
 
-Route::get('/dashboard.sistem', [DashboardSistem::class, 'index'])
-    ->name('dashboard.sistem');
+
 
 // Notifikasi
 Route::get('/notifications', [NotifikasiController::class, 'index'])
@@ -84,12 +88,56 @@ Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])
     ->name('password.update');
 
-// Dashboard, Monitoring, dan Konsultasi Admin
+// // Dashboard, Monitoring, dan Konsultasi Admin
+// Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+
+//     Route::get('/dashboard', [AdminController::class, 'index'])
+//         ->name('admin.dashboard');
+
+//     Route::get('/monitoring', [AdminController::class, 'monitoring'])
+//         ->name('admin.monitoring');
+
+//     Route::get('/monitoring/{id}', [AdminController::class, 'tanaman'])
+//         ->name('admin.monitoring.tanaman');
+
+//     Route::get('/monitoring/detail/{id}', [AdminController::class, 'detailMonitoring'])
+//         ->name('admin.monitoring.detail');
+
+//     Route::put(
+//         '/admin/perawatan/{id}/update-catatan',
+//         [AdminController::class, 'updateKondisiCatatan']
+//     )->name('admin.perawatan.update');
+
+//     // Konsultasi Admin
+//     Route::get('/konsultasi', [AdminController::class, 'konsultasi'])
+//         ->name('admin.konsultasi');
+
+//     Route::post('/konsultasi/{userId}/status', [AdminController::class, 'konsultasiUpdateStatus'])
+//         ->name('admin.konsultasi.status');
+
+//     Route::get('/konsultasi/{userId}/chat', [AdminController::class, 'konsultasiChat'])
+//         ->name('admin.konsultasi.chat');
+
+//     Route::post('/konsultasi/{userId}/reply', [AdminController::class, 'konsultasiReply'])
+//         ->name('admin.konsultasi.reply');
+
+//     Route::get('/konsultasi/{userId}/messages', [AdminController::class, 'konsultasiFetchMessages'])
+//         ->name('admin.konsultasi.messages');
+// });
+
+
+// Dashboard, Monitoring, dan Fitur Admin
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
-    Route::get('/dashboard', [AdminController::class, 'index'])
+    // Dashboard Admin
+    Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('admin.dashboard');
 
+    // Logout Admin
+    Route::post('/logout', [AuthController::class, 'logoutAdmin'])
+        ->name('admin.logout');
+
+    // Monitoring
     Route::get('/monitoring', [AdminController::class, 'monitoring'])
         ->name('admin.monitoring');
 
@@ -99,10 +147,22 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/monitoring/detail/{id}', [AdminController::class, 'detailMonitoring'])
         ->name('admin.monitoring.detail');
 
-    Route::put(
-        '/admin/perawatan/{id}/update-catatan',
-        [AdminController::class, 'updateKondisiCatatan']
-    )->name('admin.perawatan.update');
+    // Update Kondisi dan Catatan Perawatan
+    Route::put('/perawatan/{id}/update-catatan', [AdminController::class, 'updateKondisiCatatan'])
+        ->name('admin.perawatan.update');
+
+    // Kelola Data Tanaman
+    Route::get('/kelola-data', [DashboardController::class, 'kelolaData'])
+        ->name('admin.kelola-data');
+
+    Route::post('/kelola-data', [DashboardController::class, 'storeKriteria'])
+        ->name('admin.kelola-data.store');
+
+    Route::put('/kelola-data/{id}', [DashboardController::class, 'updateKriteria'])
+        ->name('admin.kelola-data.update');
+
+    Route::delete('/kelola-data/{id}', [DashboardController::class, 'destroyKriteria'])
+        ->name('admin.kelola-data.destroy');
 
     // Konsultasi Admin
     Route::get('/konsultasi', [AdminController::class, 'konsultasi'])
@@ -119,24 +179,22 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::get('/konsultasi/{userId}/messages', [AdminController::class, 'konsultasiFetchMessages'])
         ->name('admin.konsultasi.messages');
+
+    // Notifikasi Admin
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])
+        ->name('admin.notifikasi');
 });
 
-//dashboard admin
-Route::middleware(['auth'])->group(function () {
-    Route::get('/admin/dashboard', [DashboardController::class, 'index'])
-        ->name('admin.dashboard');
+// Alias URL lama kelola-data agar tetap berfungsi
+Route::get('/kelola-data', [DashboardController::class, 'kelolaData'])
+    ->middleware(['auth', 'admin']);
 
-//kelola data tanaman
-    Route::get('/kelola-data', [DashboardController::class, 'kelolaData'])
-        ->name('admin.kelola-data');
 
-    Route::post('/admin/kelola-data', [DashboardController::class, 'storeKriteria'])
-        ->name('admin.kelola-data.store');
+// Login Admin
+Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])
+    ->name('admin.login');
 
-    Route::put('/admin/kelola-data/{id}', [DashboardController::class, 'updateKriteria'])
-        ->name('admin.kelola-data.update');
+Route::post('/admin/login', [AuthController::class, 'adminLogin'])
+    ->name('admin.login.process');
 
-    Route::delete('/admin/kelola-data/{id}', [DashboardController::class, 'destroyKriteria'])
-        ->name('admin.kelola-data.destroy');
-});
 

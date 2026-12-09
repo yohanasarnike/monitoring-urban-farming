@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
@@ -7,9 +8,7 @@
     <title>Monitoring Tanaman | UrbanFarming</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=EB+Garamond:wght@700;800&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         * {
@@ -34,7 +33,6 @@
             padding: 30px 35px;
         }
 
-        /* HEADER */
         .page-header {
             position: relative;
             background: linear-gradient(120deg, #2d7054, #4db68c);
@@ -66,7 +64,6 @@
             justify-content: center;
             font-size: 23px;
             text-decoration: none;
-            transition: .2s;
         }
 
         .back-button:hover {
@@ -82,7 +79,7 @@
 
         .header-content p {
             font-size: 13px;
-            font-weight: 100;
+            font-weight: 400;
             line-height: 1.5;
         }
 
@@ -97,7 +94,6 @@
             top: -80px;
         }
 
-        /* NOTIFIKASI */
         .alert-success,
         .alert-error {
             padding: 12px 15px;
@@ -119,7 +115,6 @@
             border: 1px solid #f3cccc;
         }
 
-        /* PROFIL PENGGUNA */
         .profile-card {
             background: white;
             width: 100%;
@@ -153,12 +148,6 @@
             color: #285d32;
         }
 
-        .profile-info p {
-            font-size: 12px;
-            color: #87958a;
-        }
-
-        /* JUDUL TANAMAN */
         .section-heading {
             width: 100%;
             max-width: 850px;
@@ -185,7 +174,6 @@
             white-space: nowrap;
         }
 
-        /* PEMILIHAN TANAMAN */
         .plant-selector-wrap {
             width: 100%;
             max-width: 850px;
@@ -212,7 +200,6 @@
             border-radius: 10px;
             background: #f8fbf6;
             color: #294c37;
-            font-family: 'Nunito', sans-serif;
             font-size: 14px;
             font-weight: 700;
             outline: none;
@@ -223,12 +210,6 @@
             border-color: #398568;
             background: white;
             box-shadow: 0 0 0 3px rgba(57, 133, 104, 0.1);
-        }
-
-        .plant-selector-hint {
-            margin-top: 8px;
-            color: #87958a;
-            font-size: 12px;
         }
 
         .selection-message {
@@ -245,7 +226,6 @@
             font-weight: 700;
         }
 
-        /* DAFTAR TANAMAN */
         .plant-list {
             width: 100%;
             max-width: 850px;
@@ -262,7 +242,6 @@
             padding: 20px;
         }
 
-        /* KONSEP 2: INFORMASI DUA SISI */
         .plant-summary {
             display: flex;
             align-items: center;
@@ -279,7 +258,6 @@
             min-width: 0;
         }
 
-        /* IKON TANAMAN */
         .plant-image {
             width: 85px;
             height: 85px;
@@ -307,18 +285,13 @@
             margin-bottom: 6px;
         }
 
-        .plant-subtitle {
+        .plant-subtitle,
+        .plant-date {
             color: #64864b;
             font-size: 12px;
             margin-bottom: 5px;
         }
 
-        .plant-date {
-            color: #64864b;
-            font-size: 12px;
-        }
-
-        /* INFORMASI SEBELAH KANAN */
         .plant-right {
             min-width: 115px;
             padding-left: 20px;
@@ -344,7 +317,6 @@
             font-weight: 700;
         }
 
-        /* BADGE KONDISI */
         .status-badge {
             display: inline-block;
             padding: 6px 12px;
@@ -354,37 +326,13 @@
             white-space: nowrap;
         }
 
-        .status-baik {
-            background: #dcfce7;
-            color: #15803d;
-        }
+        .status-baik { background: #dcfce7; color: #15803d; }
+        .status-cukup { background: #dbeafe; color: #1d4ed8; }
+        .status-perhatian { background: #fef3c7; color: #d97706; }
+        .status-kurang { background: #fee2e2; color: #dc2626; }
+        .status-panen { background: #bbf7d0; color: #166534; }
+        .status-default { background: #eeeeee; color: #666666; }
 
-        .status-cukup {
-            background: #dbeafe;
-            color: #1d4ed8;
-        }
-
-        .status-perhatian {
-            background: #fef3c7;
-            color: #d97706;
-        }
-
-        .status-kurang {
-            background: #fee2e2;
-            color: #dc2626;
-        }
-
-        .status-panen {
-            background: #bbf7d0;
-            color: #166534;
-        }
-
-        .status-default {
-            background: #eeeeee;
-            color: #666666;
-        }
-
-        /* TABEL PERKEMBANGAN */
         .growth-section {
             width: 100%;
             margin: 0 auto;
@@ -395,198 +343,230 @@
             color: #31536b;
             font-size: 19px;
             font-weight: 800;
-            margin-bottom: 12px;
+            margin-bottom: 18px;
         }
 
-        .growth-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 12px;
+        /* DROPDOWN MINGGU */
+        .week-group {
+            background: #f5faef;
+            border: 1px solid #d7e7cc;
+            border-radius: 13px;
+            margin-bottom: 15px;
             overflow: hidden;
         }
 
-        .growth-table thead {
-            background: #398568;
-            color: white;
-        }
-
-        .growth-table th {
-            padding: 13px 10px;
-            font-size: 12px;
-            text-align: center;
-        }
-
-        .growth-table td {
-            padding: 11px 10px;
-            text-align: center;
-            font-size: 12px;
-            color: #294c37;
-            border-bottom: 1px solid #e5ece4;
-        }
-
-        /* TOMBOL DETAIL MINGGU */
-        .week-toggle {
-            width: 100%;
-            border: none;
-            background: transparent;
-            color: #285d32;
-            font-family: 'Nunito', sans-serif;
-            font-size: 12px;
-            font-weight: 800;
+        .week-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
             cursor: pointer;
+            list-style: none;
+            transition: background .2s;
         }
 
-        .week-toggle:hover {
-            color: #398568;
-        }
-
-        .week-toggle .arrow {
-            display: inline-block;
-            margin-left: 5px;
-            transition: transform 0.2s;
-        }
-
-        .week-toggle.active .arrow {
-            transform: rotate(180deg);
-        }
-
-        .week-detail {
+        .week-heading::-webkit-details-marker {
             display: none;
         }
 
-        .week-detail.show {
-            display: table-row;
+        .week-heading:hover {
+            background: #edf6e7;
         }
 
-        .week-detail td {
-            background: #f4f9f1;
-            padding: 15px 20px;
-            text-align: left;
+        .week-heading h4 {
+            color: #285d32;
+            font-size: 15px;
+            font-weight: 800;
         }
 
-        /* DETAIL MONITORING */
+        .week-heading-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .week-count {
+            background: #e2f2e6;
+            color: #397f66;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .week-arrow {
+            color: #397f66;
+            font-size: 14px;
+            transition: transform .25s ease;
+            margin-left: 5px;
+        }
+
+        .week-group[open] .week-arrow {
+            transform: rotate(180deg);
+        }
+
+        .week-group[open] .week-heading {
+            border-bottom: 1px solid #dce9d4;
+        }
+
+        .week-content {
+            padding: 12px 15px 15px;
+        }
+
+        .measurement-card {
+            background: white;
+            border: 1px solid #e3ebdf;
+            border-radius: 11px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .measurement-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .measurement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+        }
+
+        .measurement-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .measurement-title {
+            color: #315b40;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .measurement-date {
+            color: #87958a;
+            font-size: 11px;
+        }
+
+        .measurement-result {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .measurement-height {
+            color: #315b40;
+            font-size: 14px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .btn-detail {
+            border: none;
+            background: #e5f2e6;
+            color: #397f66;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-detail:hover {
+            background: #d4e9d7;
+        }
+
+        .btn-detail .arrow {
+            display: inline-block;
+            margin-left: 4px;
+            transition: transform .2s;
+        }
+
+        .btn-detail.active .arrow {
+            transform: rotate(180deg);
+        }
+
+        .measurement-detail {
+            display: none;
+            padding: 15px;
+            background: #f5f9f2;
+            border-top: 1px solid #e3ebdf;
+        }
+
+        .measurement-detail.show {
+            display: block;
+        }
+
         .detail-content {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
         }
 
         .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 12px;
             background: white;
-            padding: 13px;
+            border: 1px solid #e3ebdf;
             border-radius: 9px;
-            border: 1px solid #e1ebdd;
             min-width: 0;
         }
 
-        .detail-item strong {
-            display: block;
-            color: #64864b;
+        .detail-item strong,
+        .detail-item label {
+            color: #315b40;
             font-size: 12px;
-            margin-bottom: 7px;
+            font-weight: 800;
         }
 
         .detail-item span {
-            color: #294c37;
-            font-size: 14px;
-            font-weight: 800;
-            overflow-wrap: anywhere;
+            color: #64816b;
+            font-size: 13px;
         }
 
-        /* FORM ADMIN */
-        .admin-edit-form {
-            width: 100%;
-        }
-
-        .detail-item label {
-            display: block;
-            color: #64864b;
-            font-size: 12px;
-            font-weight: 800;
-            margin-bottom: 7px;
-        }
-
-        /* DROPDOWN KONDISI */
-        .detail-item select {
-            display: block;
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #dce8d8;
-            border-radius: 8px;
-            outline: none;
-            background: #f8fbf6;
-            color: #294c37;
-            font-family: 'Nunito', sans-serif;
-            font-size: 14px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .detail-item select:focus {
-            border-color: #398568;
-            background: white;
-        }
-
-        /* TEXTAREA CATATAN */
+        .detail-item select,
         .detail-item textarea {
-            display: block;
             width: 100%;
-            min-height: 45px;
-            padding: 0;
-            border: none;
+            padding: 9px 10px;
+            border: 1px solid #cbdccb;
+            border-radius: 7px;
+            font-size: 12px;
             outline: none;
+            background: #fbfdf9;
+            color: #315b40;
+        }
+
+        .detail-item textarea {
             resize: vertical;
-            background: transparent;
-            color: #294c37;
-            font-family: 'Nunito', sans-serif;
-            font-size: 14px;
-            font-weight: 800;
-            line-height: 1.5;
         }
 
-        .detail-item textarea:focus {
-            border-bottom: 1px solid #398568;
-        }
-
-        .detail-item textarea::placeholder {
-            color: #a3afa5;
-            font-weight: 500;
-        }
-
-        .detail-item:focus-within {
-            border-color: #398568;
-        }
-
-        /* TOMBOL SIMPAN */
         .save-wrapper {
             grid-column: 1 / -1;
-            margin-top: 3px;
+            display: flex;
+            justify-content: flex-end;
         }
 
         .btn-save {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 25px;
             border: none;
-            border-radius: 9px;
-            background: #397f66;
+            background: #2d7054;
             color: white;
-            font-family: 'Nunito', sans-serif;
-            font-size: 14px;
-            font-weight: 800;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.2s;
         }
 
         .btn-save:hover {
-            background: #2d6853;
-            transform: translateY(-1px);
+            background: #245b43;
         }
 
-        /* DATA KOSONG */
         .empty-growth {
             color: #87958a !important;
             padding: 20px !important;
@@ -617,26 +597,16 @@
             font-size: 13px;
         }
 
-        /* RESPONSIVE DESKTOP 1024PX */
         @media screen and (max-width: 1024px) {
             .container {
                 padding: 22px 28px;
             }
 
-            .plant-list,
-            .section-heading,
-            .plant-selector-wrap,
-            .selection-message {
-                max-width: 850px;
-            }
-
             .plant-card {
                 padding: 18px;
             }
-
         }
 
-        /* RESPONSIVE HP */
         @media screen and (max-width: 700px) {
             .container {
                 padding: 18px 14px;
@@ -713,24 +683,43 @@
                 font-size: 9px;
             }
 
+            .week-heading {
+                padding: 13px 11px;
+            }
+
+            .week-heading h4 {
+                font-size: 13px;
+            }
+
+            .week-count {
+                font-size: 10px;
+                padding: 5px 8px;
+            }
+
+            .week-content {
+                padding: 10px;
+            }
+
+            .measurement-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .measurement-result {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .measurement-detail {
+                padding: 11px;
+            }
+
             .detail-content {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .detail-item:nth-child(4),
-            .detail-item:nth-child(5),
             .save-wrapper {
                 grid-column: 1 / -1;
-            }
-
-            .week-detail td {
-                padding: 12px 10px;
-            }
-
-            .growth-table th,
-            .growth-table td {
-                padding: 9px 6px;
-                font-size: 11px;
             }
 
             .btn-save {
@@ -742,486 +731,414 @@
 
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <!-- HEADER -->
-        <div class="page-header">
-            <div class="header-main">
+    <div class="page-header">
+        <div class="header-main">
+            <a href="{{ route('admin.monitoring') }}" class="back-button">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
 
-                <a href="{{ route('admin.monitoring') }}" class="back-button">
-                    <i class="fa-solid fa-arrow-left"></i>
-                </a>
-
-                <div class="header-content">
-                    <h1>Detail Monitoring</h1>
-                    <p>Pantau perkembangan tanaman pengguna UrbanFarming.</p>
-                </div>
-
+            <div class="header-content">
+                <h1>Detail Monitoring</h1>
+                <p>Pantau perkembangan tanaman pengguna UrbanFarming.</p>
             </div>
         </div>
+    </div>
 
-        <!-- NOTIFIKASI -->
-        @if (session('success'))
-        <div class="alert-success">
-            {{ session('success') }}
-        </div>
-        @endif
+    @if (session('success'))
+        <div class="alert-success">{{ session('success') }}</div>
+    @endif
 
-        @if (session('error'))
-        <div class="alert-error">
-            {{ session('error') }}
-        </div>
-        @endif
+    @if (session('error'))
+        <div class="alert-error">{{ session('error') }}</div>
+    @endif
 
-        @if ($errors->any())
+    @if ($errors->any())
         <div class="alert-error">
             @foreach ($errors->all() as $error)
-            <div>{{ $error }}</div>
+                <div>{{ $error }}</div>
             @endforeach
         </div>
-        @endif
+    @endif
 
-        <!-- PROFIL PENGGUNA -->
-        <div class="profile-card">
-
-            <div class="profile-avatar">
-                {{ strtoupper(substr($pengguna->username, 0, 1)) }}
-            </div>
-
-            <div class="profile-info">
-                <h2>{{ $pengguna->username }}</h2>
-            </div>
-
+    <div class="profile-card">
+        <div class="profile-avatar">
+            {{ strtoupper(substr($pengguna->username, 0, 1)) }}
         </div>
 
-        <!-- JUDUL DAFTAR TANAMAN -->
-        <div class="section-heading">
-
-            <h2>Tanaman Pengguna</h2>
-
-            <span class="plant-count">
-                {{ $tanaman->count() }} Tanaman
-            </span>
-
+        <div class="profile-info">
+            <h2>{{ $pengguna->username }}</h2>
         </div>
+    </div>
 
-        @if ($tanaman->count() > 0)
+    <div class="section-heading">
+        <h2>Tanaman Pengguna</h2>
+        <span class="plant-count">{{ $tanaman->count() }} Tanaman</span>
+    </div>
 
-        <!-- DROPDOWN HANYA MUNCUL JIKA TANAMAN LEBIH DARI SATU -->
+    @if ($tanaman->count() > 0)
+
         @if ($tanaman->count() > 1)
+            <div class="plant-selector-wrap">
+                <label for="plantSelector" class="plant-selector-label">
+                    Pilih Tanaman yang Ingin Dipantau
+                </label>
 
-        <div class="plant-selector-wrap">
+                <select id="plantSelector" class="plant-selector">
+                    <option value="">-- Tanaman yang akan dipantau --</option>
 
-            <label for="plantSelector" class="plant-selector-label">
-                Pilih Tanaman yang Ingin Dipantau
-            </label>
+                    @foreach ($tanaman as $item)
+                        <option value="{{ $item->id_tanaman_ditanam }}">
+                            {{ $item->jenis_bibit }}
+                            — {{ $item->jenis_lahan ?? 'Jenis lahan belum ditentukan' }}
+                            —
+                            {{ $item->tanggal_tanam
+                                ? \Carbon\Carbon::parse($item->tanggal_tanam)->format('d M Y')
+                                : 'Tanggal belum tersedia' }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-            <select id="plantSelector" class="plant-selector">
-
-                <option value="">
-                    -- Tanaman yang akan dipantau --
-                </option>
-
-                @foreach ($tanaman as $item)
-                <option value="{{ $item->id_tanaman_ditanam }}">
-                    {{ $item->jenis_bibit }}
-                    — {{ $item->jenis_lahan ?? 'Jenis lahan belum ditentukan' }}
-                    — {{ $item->tanggal_tanam
-                                    ? \Carbon\Carbon::parse($item->tanggal_tanam)->format('d M Y')
-                                    : 'Tanggal belum tersedia' }}
-                </option>
-                @endforeach
-
-            </select>
-        </div>
-
-        <div id="selectionMessage" class="selection-message">
-            🌱 Silakan pilih tanaman yang ingin kamu lihat terlebih dahulu.
-        </div>
-
+            <div id="selectionMessage" class="selection-message">
+                🌱 Silakan pilih tanaman yang ingin kamu lihat terlebih dahulu.
+            </div>
         @endif
 
-        <!-- DAFTAR TANAMAN -->
         <div class="plant-list">
 
             @foreach ($tanaman as $item)
 
-            @php
-            $latestPerkembangan = $item->perkembangan
-            ->sortBy('minggu')
-            ->last();
+                @php
+                    $latestPerkembangan = $item->perkembangan->sortBy('minggu')->last();
 
-            $kondisiTerbaru = strtolower(
-            trim($latestPerkembangan->kondisi ?? '')
-            );
+                    $kondisiTerbaru = strtolower(trim($latestPerkembangan->kondisi ?? ''));
 
-            $statusClassTerbaru = match ($kondisiTerbaru) {
-            'baik' => 'status-baik',
-            'cukup baik' => 'status-cukup',
-            'perlu perhatian' => 'status-perhatian',
-            'kurang baik' => 'status-kurang',
-            'siap panen' => 'status-panen',
-            default => 'status-default',
-            };
+                    $statusClassTerbaru = match ($kondisiTerbaru) {
+                        'baik' => 'status-baik',
+                        'cukup baik' => 'status-cukup',
+                        'perlu perhatian' => 'status-perhatian',
+                        'kurang baik' => 'status-kurang',
+                        'siap panen' => 'status-panen',
+                        default => 'status-default',
+                    };
 
-            $umurTanaman = $item->tanggal_tanam
-            ? \Carbon\Carbon::parse($item->tanggal_tanam)
-            ->startOfDay()
-            ->diffInDays(\Carbon\Carbon::today())
-            : null;
-            @endphp
+                    $umurTanaman = $item->tanggal_tanam
+                        ? \Carbon\Carbon::parse($item->tanggal_tanam)
+                            ->startOfDay()
+                            ->diffInDays(\Carbon\Carbon::today())
+                        : null;
+                @endphp
 
-            <div
-                class="plant-card"
-                data-plant-id="{{ $item->id_tanaman_ditanam }}"
-                @if ($tanaman->count() > 1) hidden @endif>
+                <div class="plant-card"
+                    data-plant-id="{{ $item->id_tanaman_ditanam }}"
+                    @if ($tanaman->count() > 1) hidden @endif>
 
-                <!-- INFORMASI TANAMAN -->
-                <div class="plant-summary">
+                    <div class="plant-summary">
 
-                    <!-- SEBELAH KIRI -->
-                    <div class="plant-left">
+                        <div class="plant-left">
+                            <div class="plant-image">
+                                <span>🌱</span>
+                            </div>
 
-                        <div class="plant-image">
-                            <span>🌱</span>
+                            <div class="plant-details">
+                                <h3>{{ $item->jenis_bibit }}</h3>
+
+                                <p class="plant-subtitle">
+                                    {{ $item->jenis_lahan ?? 'Jenis lahan belum ditentukan' }}
+                                </p>
+
+                                <p class="plant-date">
+                                    Ditanam:
+                                    {{ $item->tanggal_tanam
+                                        ? \Carbon\Carbon::parse($item->tanggal_tanam)->format('d M Y')
+                                        : '-' }}
+                                </p>
+                            </div>
                         </div>
 
-                        <div class="plant-details">
+                        <div class="plant-right">
+                            <div class="plant-age">{{ $umurTanaman ?? '-' }}</div>
+                            <div class="plant-age-label">Hari</div>
 
-                            <h3>{{ $item->jenis_bibit }}</h3>
-
-                            <p class="plant-subtitle">
-                                {{ $item->jenis_lahan ?? 'Jenis lahan belum ditentukan' }}
-                            </p>
-
-                            <p class="plant-date">
-                                Ditanam:
-                                {{ $item->tanggal_tanam
-                                            ? \Carbon\Carbon::parse($item->tanggal_tanam)->format('d M Y')
-                                            : '-' }}
-                            </p>
-
+                            <span class="status-badge {{ $statusClassTerbaru }}">
+                                {{ $latestPerkembangan->kondisi ?? 'Belum Dicek' }}
+                            </span>
                         </div>
 
                     </div>
 
-                    <!-- SEBELAH KANAN -->
-                    <div class="plant-right">
+                    <div class="growth-section">
 
-                        <div class="plant-age">
-                            {{ $umurTanaman ?? '-' }}
-                        </div>
+                        <h3>🌱 Riwayat Perkembangan Tanaman</h3>
 
-                        <div class="plant-age-label">
-                            Hari
-                        </div>
+                        @forelse ($item->perkembangan->groupBy('minggu') as $minggu => $catatanMingguan)
 
-                        <span class="status-badge {{ $statusClassTerbaru }}">
-                            {{ $latestPerkembangan->kondisi ?? 'Belum Dicek' }}
-                        </span>
+                            {{-- DROPDOWN SETIAP MINGGU --}}
+                            <details class="week-group">
 
-                    </div>
+                                <summary class="week-heading">
 
-                </div>
+                                    <div class="week-heading-left">
+                                        <h4>
+                                            <i class="fa-solid fa-calendar-week"></i>
+                                            Minggu {{ $minggu }}
+                                        </h4>
+                                    </div>
 
-                <!-- TABEL PERKEMBANGAN -->
-                <div class="growth-section">
+                                    <div class="week-heading-left">
+                                        <span class="week-count">
+                                            {{ $catatanMingguan->count() }} Pengukuran
+                                        </span>
 
-                    <h3>🌱 Tabel Perkembangan</h3>
+                                        <i class="fa-solid fa-chevron-down week-arrow"></i>
+                                    </div>
 
-                    <table class="growth-table">
+                                </summary>
 
-                        <thead>
-                            <tr>
-                                <th>Minggu</th>
-                                <th>Tinggi Tanaman</th>
-                                <th>Kondisi</th>
-                            </tr>
-                        </thead>
+                                <div class="week-content">
 
-                        <tbody>
+                                    @foreach ($catatanMingguan as $index => $perkembangan)
 
-                            @forelse ($item->perkembangan as $perkembangan)
+                                        @php
+                                            $kondisi = strtolower(trim($perkembangan->kondisi ?? ''));
 
-                            @php
-                            $kondisi = strtolower(
-                            trim($perkembangan->kondisi ?? '')
-                            );
+                                            $statusClass = match ($kondisi) {
+                                                'baik' => 'status-baik',
+                                                'cukup baik' => 'status-cukup',
+                                                'perlu perhatian' => 'status-perhatian',
+                                                'kurang baik' => 'status-kurang',
+                                                'siap panen' => 'status-panen',
+                                                default => 'status-default',
+                                            };
 
-                            $statusClass = match ($kondisi) {
-                            'baik' => 'status-baik',
-                            'cukup baik' => 'status-cukup',
-                            'perlu perhatian' => 'status-perhatian',
-                            'kurang baik' => 'status-kurang',
-                            'siap panen' => 'status-panen',
-                            default => 'status-default',
-                            };
-                            @endphp
+                                            $detailId = 'detail-' . $perkembangan->id_jadwal;
+                                        @endphp
 
-                            <!-- BARIS RINGKASAN MINGGU -->
-                            <tr>
+                                        <div class="measurement-card">
 
-                                <td>
-                                    <button
-                                        type="button"
-                                        class="week-toggle"
-                                        onclick="toggleWeek('week-{{ $item->id_tanaman_ditanam }}-{{ $perkembangan->minggu }}', this)">
+                                            <div class="measurement-header">
 
-                                        Minggu {{ $perkembangan->minggu }}
+                                                <div class="measurement-info">
 
-                                        <span class="arrow">▼</span>
+                                                    <span class="measurement-title">
+                                                        Pengukuran {{ $index + 1 }}
+                                                    </span>
 
-                                    </button>
-                                </td>
+                                                    <span class="measurement-date">
+                                                        <i class="fa-regular fa-calendar"></i>
 
-                                <td>
-                                    {{ $perkembangan->tinggi_tanaman ?? '-' }} cm
-                                </td>
+                                                        {{ $perkembangan->tanggal
+                                                            ? \Carbon\Carbon::parse($perkembangan->tanggal)->format('d M Y')
+                                                            : '-' }}
 
-                                <td>
-                                    <span class="status-badge {{ $statusClass }}">
-                                        {{ $perkembangan->kondisi ?: 'Belum Dicek (Terjadwal)' }}
-                                    </span>
-                                </td>
+                                                        @if (!empty($perkembangan->waktu) && $perkembangan->waktu != '-')
+                                                            • {{ $perkembangan->waktu }}
+                                                        @endif
+                                                    </span>
 
-                            </tr>
+                                                    <span class="status-badge {{ $statusClass }}">
+                                                        {{ $perkembangan->kondisi ?: 'Belum Dicek' }}
+                                                    </span>
 
-                            <!-- DETAIL MONITORING MINGGU -->
-                            <tr
-                                id="week-{{ $item->id_tanaman_ditanam }}-{{ $perkembangan->minggu }}"
-                                class="week-detail">
+                                                </div>
 
-                                <td colspan="3">
+                                                <div class="measurement-result">
 
-                                    <form
-                                        class="admin-edit-form"
-                                        action="{{ route('admin.perawatan.update', $perkembangan->id_jadwal) }}"
-                                        method="POST">
+                                                    <span class="measurement-height">
+                                                        {{ $perkembangan->tinggi_tanaman ?? '-' }} cm
+                                                    </span>
 
-                                        @csrf
-                                        @method('PUT')
+                                                    <button type="button" class="btn-detail"
+                                                        onclick="toggleMeasurement('{{ $detailId }}', this)">
+                                                        Lihat Detail
+                                                        <span class="arrow">▼</span>
+                                                    </button>
 
-                                        <div class="detail-content">
-
-                                            <!-- TINGGI TANAMAN -->
-                                            <div class="detail-item">
-
-                                                <strong>Tinggi Tanaman</strong>
-
-                                                <span>
-                                                    {{ $perkembangan->tinggi_tanaman ?? '-' }} cm
-                                                </span>
-
+                                                </div>
                                             </div>
 
-                                            <!-- SUHU -->
-                                            <div class="detail-item">
+                                            <div id="{{ $detailId }}" class="measurement-detail">
 
-                                                <strong>Suhu</strong>
+                                                <form class="admin-edit-form"
+                                                    action="{{ route('admin.perawatan.update', $perkembangan->id_jadwal) }}"
+                                                    method="POST">
 
-                                                <span>
-                                                    {{ $perkembangan->suhu ?? '-' }} °C
-                                                </span>
+                                                    @csrf
+                                                    @method('PUT')
 
-                                            </div>
+                                                    <div class="detail-content">
 
-                                            <!-- PH TANAH -->
-                                            <div class="detail-item">
+                                                        <div class="detail-item">
+                                                            <strong>Tinggi Tanaman</strong>
+                                                            <span>{{ $perkembangan->tinggi_tanaman ?? '-' }} cm</span>
+                                                        </div>
 
-                                                <strong>pH Tanah</strong>
+                                                        <div class="detail-item">
+                                                            <strong>Suhu</strong>
+                                                            <span>{{ $perkembangan->suhu ?? '-' }} °C</span>
+                                                        </div>
 
-                                                <span>
-                                                    {{ $perkembangan->ph ?? '-' }}
-                                                </span>
+                                                        <div class="detail-item">
+                                                            <strong>pH Tanah</strong>
+                                                            <span>{{ $perkembangan->ph ?? '-' }}</span>
+                                                        </div>
 
-                                            </div>
+                                                        <div class="detail-item">
+                                                            <label for="kondisi-{{ $perkembangan->id_jadwal }}">
+                                                                Kondisi Tanaman
+                                                            </label>
 
-                                            <!-- DROPDOWN KONDISI -->
-                                            <div class="detail-item">
+                                                            <select id="kondisi-{{ $perkembangan->id_jadwal }}"
+                                                                name="kondisi" required>
 
-                                                <label for="kondisi-{{ $perkembangan->id_jadwal }}">
-                                                    Kondisi Tanaman
-                                                </label>
+                                                                <option value="" disabled
+                                                                    {{ !in_array($perkembangan->kondisi, ['Baik', 'Cukup Baik', 'Perlu Perhatian', 'Kurang Baik', 'Siap Panen']) ? 'selected' : '' }}>
+                                                                    Pilih Kondisi Tanaman
+                                                                </option>
 
-                                                <select
-                                                    id="kondisi-{{ $perkembangan->id_jadwal }}"
-                                                    name="kondisi"
-                                                    required>
+                                                                @foreach (['Baik', 'Cukup Baik', 'Perlu Perhatian', 'Kurang Baik', 'Siap Panen'] as $pilihan)
+                                                                    <option value="{{ $pilihan }}"
+                                                                        {{ $perkembangan->kondisi == $pilihan ? 'selected' : '' }}>
+                                                                        {{ $pilihan }}
+                                                                    </option>
+                                                                @endforeach
 
-                                                    <option value="" disabled
-                                                        {{ !in_array($perkembangan->kondisi, ['Baik', 'Cukup Baik', 'Perlu Perhatian', 'Kurang Baik', 'Siap Panen']) ? 'selected' : '' }}>
-                                                        Pilih Kondisi Tanaman
-                                                    </option>
+                                                            </select>
+                                                        </div>
 
-                                                    <option value="Baik"
-                                                        {{ $perkembangan->kondisi == 'Baik' ? 'selected' : '' }}>
-                                                        Baik
-                                                    </option>
+                                                        <div class="detail-item">
+                                                            <label for="keterangan-{{ $perkembangan->id_jadwal }}">
+                                                                Catatan Perawatan
+                                                            </label>
 
-                                                    <option value="Cukup Baik"
-                                                        {{ $perkembangan->kondisi == 'Cukup Baik' ? 'selected' : '' }}>
-                                                        Cukup Baik
-                                                    </option>
+                                                            <textarea
+                                                                id="keterangan-{{ $perkembangan->id_jadwal }}"
+                                                                name="keterangan"
+                                                                rows="2"
+                                                                placeholder="Berikan catatan atau saran perawatan...">{{ $perkembangan->keterangan }}</textarea>
+                                                        </div>
 
-                                                    <option value="Perlu Perhatian"
-                                                        {{ $perkembangan->kondisi == 'Perlu Perhatian' ? 'selected' : '' }}>
-                                                        Perlu Perhatian
-                                                    </option>
+                                                        <div class="detail-item">
+                                                            <strong>Terakhir Diperbarui</strong>
 
-                                                    <option value="Kurang Baik"
-                                                        {{ $perkembangan->kondisi == 'Kurang Baik' ? 'selected' : '' }}>
-                                                        Kurang Baik
-                                                    </option>
+                                                            <span>
+                                                                {{ $perkembangan->tanggal_update
+                                                                    ? \Carbon\Carbon::parse($perkembangan->tanggal_update)->format('d M Y, H:i')
+                                                                    : '-' }}
+                                                            </span>
+                                                        </div>
 
-                                                    <option value="Siap Panen"
-                                                        {{ $perkembangan->kondisi == 'Siap Panen' ? 'selected' : '' }}>
-                                                        Siap Panen
-                                                    </option>
+                                                        <div class="save-wrapper">
+                                                            <button type="submit" class="btn-save">
+                                                                <i class="fa-solid fa-floppy-disk"></i>
+                                                                Simpan Perubahan
+                                                            </button>
+                                                        </div>
 
-                                                </select>
-
-                                            </div>
-
-                                            <!-- CATATAN ADMIN -->
-                                            <div class="detail-item">
-
-                                                <label for="keterangan-{{ $perkembangan->id_jadwal }}">
-                                                    Catatan Perawatan
-                                                </label>
-
-                                                <textarea
-                                                    id="keterangan-{{ $perkembangan->id_jadwal }}"
-                                                    name="keterangan"
-                                                    rows="2"
-                                                    placeholder="Berikan catatan atau saran perawatan...">{{ $perkembangan->keterangan }}</textarea>
-
-                                            </div>
-
-                                            <div class="save-wrapper">
-
-                                                <button type="submit" class="btn-save">
-                                                    Simpan
-                                                </button>
-
+                                                    </div>
+                                                </form>
                                             </div>
 
                                         </div>
 
-                                    </form>
+                                    @endforeach
 
-                                </td>
+                                </div>
 
-                            </tr>
+                            </details>
 
-                            @empty
+                        @empty
 
-                            <tr>
-                                <td colspan="3" class="empty-growth">
-                                    Belum ada data perkembangan tanaman.
-                                </td>
-                            </tr>
+                            <div class="empty-growth">
+                                Belum ada data perkembangan tanaman.
+                            </div>
 
-                            @endforelse
+                        @endforelse
 
-                        </tbody>
-
-                    </table>
+                    </div>
 
                 </div>
-
-            </div>
 
             @endforeach
 
         </div>
 
-        @else
-        @endif
+    @else
 
-    </div>
+        <div class="empty-state">
+            <div class="empty-icon">🌱</div>
+            <h3>Belum Ada Tanaman</h3>
+            <p>Pengguna ini belum memiliki tanaman yang terdaftar.</p>
+        </div>
 
-    <!-- JAVASCRIPT PEMILIHAN TANAMAN -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
+    @endif
 
-            const selector = document.getElementById('plantSelector');
-            const selectionMessage = document.getElementById('selectionMessage');
-            const plantCards = document.querySelectorAll('.plant-card');
+</div>
 
-            if (!selector) {
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        const selector = document.getElementById('plantSelector');
+        const selectionMessage = document.getElementById('selectionMessage');
+        const plantCards = document.querySelectorAll('.plant-card');
+
+        if (!selector) {
+            return;
+        }
+
+        selector.addEventListener('change', function() {
+
+            const selectedPlantId = this.value;
+
+            plantCards.forEach(card => {
+                card.hidden = true;
+            });
+
+            if (selectedPlantId === '') {
+
+                selectionMessage.style.display = 'block';
+
+                selectionMessage.innerHTML =
+                    '🌱 Silakan pilih tanaman yang ingin kamu lihat terlebih dahulu.';
+
                 return;
             }
 
-            selector.addEventListener('change', function() {
+            const selectedCard = document.querySelector(
+                '.plant-card[data-plant-id="' + selectedPlantId + '"]'
+            );
 
-                const selectedPlantId = this.value;
+            if (selectedCard) {
 
-                document.querySelectorAll('.week-detail').forEach(row => {
-                    row.classList.remove('show');
-                });
+                selectedCard.hidden = false;
+                selectionMessage.style.display = 'none';
 
-                document.querySelectorAll('.week-toggle').forEach(button => {
-                    button.classList.remove('active');
-                });
-                plantCards.forEach(card => {
-                    card.hidden = true;
-                });
+            } else {
 
-                if (selectedPlantId === '') {
+                selectionMessage.style.display = 'block';
+                selectionMessage.innerHTML = 'Tanaman yang dipilih tidak ditemukan.';
 
-                    selectionMessage.style.display = 'block';
-
-                    selectionMessage.innerHTML =
-                        '🌱 Silakan pilih tanaman yang ingin kamu lihat terlebih dahulu.';
-
-                    return;
-                }
-
-                const selectedCard = document.querySelector(
-                    '.plant-card[data-plant-id="' + selectedPlantId + '"]'
-                );
-
-                if (selectedCard) {
-
-                    selectedCard.hidden = false;
-                    selectionMessage.style.display = 'none';
-
-                } else {
-
-                    selectionMessage.style.display = 'block';
-
-                    selectionMessage.innerHTML =
-                        'Tanaman yang dipilih tidak ditemukan.';
-                }
-
-            });
+            }
 
         });
 
-        // JAVASCRIPT DETAIL MINGGU
-        function toggleWeek(id, button) {
+    });
 
-            const detail = document.getElementById(id);
+    function toggleMeasurement(id, button) {
 
-            if (!detail) return;
+        const detail = document.getElementById(id);
 
-            const isOpen = detail.classList.contains('show');
+        if (!detail) return;
 
-            document.querySelectorAll('.week-detail').forEach(row => {
-                row.classList.remove('show');
-            });
+        const isOpen = detail.classList.contains('show');
 
-            document.querySelectorAll('.week-toggle').forEach(btn => {
-                btn.classList.remove('active');
-            });
+        detail.classList.toggle('show', !isOpen);
+        button.classList.toggle('active', !isOpen);
 
-            if (!isOpen) {
-                detail.classList.add('show');
-                button.classList.add('active');
-            }
-        }
-    </script>
+    }
+</script>
 
 </body>
-
 </html>

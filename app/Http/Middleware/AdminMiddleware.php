@@ -5,19 +5,13 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
-        }
-
-        if (strtolower(trim(Auth::user()->ROLE)) !== 'admin') {
-            return redirect()->route('dashboard')
-                ->with('error', 'Kamu tidak memiliki akses Admin.');
+        if (!Auth::check() || strtolower(trim(Auth::user()->ROLE)) !== 'admin') {
+            return redirect()->route('admin.login');
         }
 
         return $next($request);

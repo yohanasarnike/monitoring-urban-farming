@@ -199,56 +199,6 @@ class TanamanController extends Controller
     }
 
     /**
-     * Menghitung jumlah notifikasi terbaru hari ini (balasan admin + perawatan + estimasi panen).
-     */
-    private function hitungNotifikasiHariIni($idPemilik, $tanamanAktif, $jadwalPerawatan)
-    {
-        if (!$idPemilik) {
-            return 0;
-        }
-
-        $today = Carbon::today();
-
-        $balasanKonsultasi = DB::table('konsultasi')
-            ->where('id_pemilik_tanaman', $idPemilik)
-            ->whereNotNull('jawaban_konsultasi')
-            ->where('jawaban_konsultasi', '!=', '')
-            ->get();
-
-        $jumlahBalasan = 0;
-        foreach ($balasanKonsultasi as $balas) {
-            $tgl = !empty($balas->waktu_konsultasi)
-                ? Carbon::parse($balas->waktu_konsultasi)
-                : Carbon::now();
-
-            if ($tgl->isToday()) {
-                $jumlahBalasan++;
-            }
-        }
-
-        $jumlahPerawatanHariIni = $jadwalPerawatan->filter(function ($item) {
-            if (empty($item->tanggal_perawatan)) {
-                return false;
-            }
-            return Carbon::parse($item->tanggal_perawatan)->isToday();
-        })->count();
-
-        $jumlahPanen = 0;
-        foreach ($tanamanAktif as $tanaman) {
-            $kriteria = $this->ambilKriteria($tanaman->jenis_bibit);
-            if (!empty($tanaman->tanggal_tanam) && $kriteria && !empty($kriteria->usia_panen)) {
-                $estimasiPanen = Carbon::parse($tanaman->tanggal_tanam)->addDays((int) $kriteria->usia_panen);
-                $sisaHari = $today->diffInDays($estimasiPanen, false);
-                if ($sisaHari >= 0 && $sisaHari <= 3) {
-                    $jumlahPanen++;
-                }
-            }
-        }
-
-        return $jumlahBalasan + $jumlahPerawatanHariIni + $jumlahPanen;
-    }
-
-    /**
      * Dashboard.
      */
     public function index()
@@ -275,16 +225,28 @@ class TanamanController extends Controller
             $idPemilik
         );
 
-        $jumlahNotifBelumDikerjakan = $this->hitungNotifikasiHariIni(
-            $idPemilik,
-            $tanamanAktif,
-            $jadwalPerawatan
-        );
+        $notifData = NotifikasiController::buildUserNotifications($idPemilik);
+
+        $notifAktif = collect($notifData['hariIni'])
+            ->merge(collect($notifData['mingguIni'])->where('tipe', 'konsultasi'))
+            ->filter(fn ($item) => !empty($item['unread']))
+            ->values();
+
+        $notifIds = $notifAktif->pluck('id')->values()->all();
+        $konsultasiNotifIds = $notifAktif
+            ->where('tipe', 'konsultasi')
+            ->pluck('id')
+            ->values()
+            ->all();
+
+        $jumlahNotifBelumDikerjakan = count($notifIds);
 
         return view('dashboard', compact(
             'tanamanAktif',
             'jadwalPerawatan',
-            'jumlahNotifBelumDikerjakan'
+            'jumlahNotifBelumDikerjakan',
+            'notifIds',
+            'konsultasiNotifIds'
         ));
     }
 
@@ -430,6 +392,12 @@ class TanamanController extends Controller
      *
      * ID 0 berarti jadwal sementara yang belum tersimpan.
      */
+
+    /**
+     * Menyimpan atau memperbarui catatan perawatan.
+     *
+     * ID 0 berarti jadwal sementara yang belum tersimpan.
+     */
     public function updatePerawatan(Request $request, $id)
     {
         $request->validate([
@@ -491,6 +459,10 @@ class TanamanController extends Controller
             $perawatan->tinggi_tanaman = $request->tinggi_tanaman;
         }
 
+        if ($request->filled('kelembapan')) {
+            $perawatan->kelembapan = $request->kelembapan;
+        }
+
         if ($request->filled('kondisi')) {
             $perawatan->kondisi = $request->kondisi;
         }
@@ -504,6 +476,9 @@ class TanamanController extends Controller
         if ($request->filled('catatan_harian')) {
             $perawatan->keterangan = $request->catatan_harian;
         }
+
+        // Mencatat tanggal dan waktu terakhir pengguna update perawatan
+        $perawatan->tanggal_update = Carbon::now();
 
         $perawatan->save();
 

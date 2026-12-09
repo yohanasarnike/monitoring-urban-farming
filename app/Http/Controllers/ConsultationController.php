@@ -21,14 +21,8 @@ class ConsultationController extends Controller
         return $user->id_pemilik_tanaman ?? $user->id_pemilik ?? Auth::id();
     }
 
-    public function index()
+    private function getDecryptedMessages($userId)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
-        }
-
-        $userId = $this->resolveUserId();
-
         $messages = Konsultasi::where('id_pemilik_tanaman', $userId)
             ->orderBy('id_konsultasi', 'asc')
             ->get();
@@ -49,7 +43,37 @@ class ConsultationController extends Controller
             }
         }
 
+        return $messages;
+    }
+
+    public function index()
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $userId = $this->resolveUserId();
+        $messages = $this->getDecryptedMessages($userId);
+
         return view('konsultasi.chat', compact('messages'));
+    }
+
+    public function fetchMessages()
+    {
+        if (!Auth::check()) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Sesi login berakhir.',
+            ], 401);
+        }
+
+        $userId = $this->resolveUserId();
+        $messages = $this->getDecryptedMessages($userId);
+
+        return response()->json([
+            'status'   => 'success',
+            'messages' => $messages,
+        ]);
     }
 
     public function store(Request $request)

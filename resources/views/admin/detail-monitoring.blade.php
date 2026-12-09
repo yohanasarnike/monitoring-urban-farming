@@ -11,8 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         * {
@@ -238,8 +237,7 @@
 
     <div class="container">
 
-        <a href="{{ route('admin.monitoring.tanaman', $data->id_pemilik_tanaman) }}"
-            class="back">
+        <a href="{{ route('admin.monitoring.tanaman', $data->id_pemilik_tanaman) }}" class="back">
             <i class="fa-solid fa-arrow-left"></i>
             Kembali ke Daftar Tanaman
         </a>
@@ -279,9 +277,7 @@
                     <i class="fa-regular fa-calendar"></i>
 
                     <div>
-                        {{ $data->tanggal_tanam
-                            ? \Carbon\Carbon::parse($data->tanggal_tanam)->format('d M Y')
-                            : '-' }}
+                        {{ $data->tanggal_tanam ? \Carbon\Carbon::parse($data->tanggal_tanam)->format('d M Y') : '-' }}
                         <small>Tanggal Tanam</small>
                     </div>
                 </div>
@@ -318,35 +314,29 @@
                 <tbody>
 
                     @forelse ($perkembangan as $item)
+                        <tr>
+                            <td>Minggu {{ $item->minggu }}</td>
 
-                    <tr>
-                        <td>Minggu {{ $item->minggu }}</td>
+                            <td>
+                                {{ number_format((float) $item->tinggi, 1, ',', '.') }} cm
+                            </td>
 
-                        <td>
-                            {{ number_format((float) $item->tinggi, 1, ',', '.') }} cm
-                        </td>
+                            <td>
+                                {{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y') : '-' }}
+                            </td>
 
-                        <td>
-                            {{ $item->tanggal
-                                ? \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y')
-                                : '-' }}
-                        </td>
-
-                        <td>
-                            {{ $item->tanggal_update
-                                ? \Carbon\Carbon::parse($item->tanggal_update)->format('d M Y, H:i')
-                                : '-' }}
-                        </td>
-                    </tr>
+                            <td>
+                                {{ $item->tanggal_update ? \Carbon\Carbon::parse($item->tanggal_update)->format('d M Y, H:i') : '-' }}
+                            </td>
+                        </tr>
 
                     @empty
 
-                    <tr>
-                        <td colspan="4" class="empty">
-                            Belum ada data perkembangan tanaman.
-                        </td>
-                    </tr>
-
+                        <tr>
+                            <td colspan="4" class="empty">
+                                Belum ada data perkembangan tanaman.
+                            </td>
+                        </tr>
                     @endforelse
 
                 </tbody>
@@ -356,7 +346,5 @@
         </div>
 
     </div>
-
 </body>
-
 </html>

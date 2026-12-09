@@ -47,6 +47,23 @@
             text-decoration: none;
         }
 
+        .feature-card {
+            position: relative;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background-color: #ef4444;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+        }
+
         .admin-dashboard .feature-icon {
             width: 48px;
             height: 48px;
@@ -230,10 +247,37 @@
     <div class="navbar">
          <h2 style="">🌱 Selamat Datang, Admin {{ Auth::user()->nama ?? Auth::user()->username }}!</h2>
         <div class="nav-links">
-            <a href="" class="active">Beranda</a>
-            <a href="" class="notification-badge"><i class="fa-regular fa-bell"></i> Notifikasi</a>
-            <a href=""><i class="fa-regular fa-user"></i> Profil</a>
-            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+            <a href="{{ route('admin.dashboard') }}" class="active">Beranda</a>
+            <a href="{{ route('admin.notifikasi') }}" style="position: relative; display: inline-flex; align-items: center; gap: 6px;">
+                <span style="position: relative; display: inline-flex; align-items: center;">
+                    <i class="fa-regular fa-bell" style="font-size: 1.15rem;"></i>
+                    @if(isset($konsultasiBaru) && $konsultasiBaru > 0)
+                    <span style="
+                            position: absolute;
+                            top: -7px;
+                            right: -8px;
+                            background-color: #ef4444;
+                            color: #ffffff;
+                            font-size: 11px;
+                            font-weight: 700;
+                            min-width: 18px;
+                            height: 18px;
+                            padding: 0 5px;
+                            border-radius: 9999px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            line-height: 1;
+                            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                        ">
+                        {{ $konsultasiBaru }}
+                    </span>
+                    @endif
+                </span>
+                Notifikasi
+            </a>
+            {{-- <a href=""><i class="fa-regular fa-user"></i> Profil</a> --}}
+            <form action="{{ route('admin.logout') }}" method="POST" style="display: inline;">
                 @csrf
                 <!-- <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0 10px;">
                     <i class="fa-solid fa-right-from-bracket"></i> Keluar
@@ -261,7 +305,7 @@
 
         <!-- 3 Fitur Utama (Jadwal, Tambah tanaman, Konsultasi) -->
         <div class="features-grid">
-            <a href="/kelola-data" class="feature-card">
+            <a href="{{ route('admin.kelola-data') }}" class="feature-card">
                 <div class="feature-icon">
                     <i class="fa-solid fa-seedling"></i>
                 </div>

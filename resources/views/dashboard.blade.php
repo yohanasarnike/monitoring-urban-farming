@@ -18,6 +18,23 @@
         background-repeat: no-repeat;
         background-attachment: fixed;
     }
+
+    .feature-card {
+        position: relative;
+    }
+
+    .card-badge {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background-color: #ef4444;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+    }
 </style>
 
 <body>
@@ -31,8 +48,7 @@
             <a href="/notifikasi" style="position: relative; display: inline-flex; align-items: center; gap: 6px;">
                 <span style="position: relative; display: inline-flex; align-items: center;">
                     <i class="fa-regular fa-bell" style="font-size: 1.15rem;"></i>
-                    @if(isset($jumlahNotifBelumDikerjakan) && $jumlahNotifBelumDikerjakan > 0)
-                    <span style="
+                    <span id="nav-notif-badge" style="
                             position: absolute;
                             top: -7px;
                             right: -8px;
@@ -44,19 +60,18 @@
                             height: 18px;
                             padding: 0 5px;
                             border-radius: 9999px;
-                            display: flex;
+                            display: {{ (isset($jumlahNotifBelumDikerjakan) && $jumlahNotifBelumDikerjakan > 0) ? 'flex' : 'none' }};
                             align-items: center;
                             justify-content: center;
                             line-height: 1;
                             box-shadow: 0 2px 4px rgba(0,0,0,0.2);
                         ">
-                        {{ $jumlahNotifBelumDikerjakan }}
+                        {{ $jumlahNotifBelumDikerjakan ?? 0 }}
                     </span>
-                    @endif
                 </span>
                 Notifikasi
             </a>
-            <a href="/profil"><i class="fa-regular fa-user"></i> Profil</a>
+            {{-- <a href="/profil"><i class="fa-regular fa-user"></i> Profil</a> --}}
             <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                 @csrf
                 <!-- <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0 10px;">
@@ -103,6 +118,9 @@
             </a>
 
             <a href="/konsultasi" class="feature-card">
+                <span id="konsultasi-card-badge" class="card-badge" style="display: {{ !empty($konsultasiNotifIds) ? 'inline-block' : 'none' }};">
+                    Balasan Baru
+                </span>
                 <div class="feature-icon">
                     <i class="fa-regular fa-comments"></i>
                 </div>
@@ -142,6 +160,35 @@
         </div>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const notifIds = @json($notifIds ?? []);
+            const konsultasiIds = @json($konsultasiNotifIds ?? []);
+
+            const unreadNotifs = notifIds.filter(id => !localStorage.getItem('notif_read_' + id));
+            const navBadge = document.getElementById('nav-notif-badge');
+            if (navBadge) {
+                if (unreadNotifs.length > 0) {
+                    navBadge.textContent = unreadNotifs.length;
+                    navBadge.style.display = 'flex';
+                } else {
+                    navBadge.style.display = 'none';
+                }
+            }
+
+            const unreadKonsultasi = konsultasiIds.filter(id => !localStorage.getItem('notif_read_' + id));
+            const cardBadge = document.getElementById('konsultasi-card-badge');
+            if (cardBadge) {
+                if (unreadKonsultasi.length > 0) {
+                    cardBadge.textContent = unreadKonsultasi.length + ' Balasan Baru';
+                    cardBadge.style.display = 'inline-block';
+                } else {
+                    cardBadge.style.display = 'none';
+                }
+            }
+        });
+    </script>
 
 </body>
 

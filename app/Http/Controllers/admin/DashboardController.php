@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\TanamanDitanam;
 use App\Models\KriteriaTanaman;
+use App\Models\Konsultasi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
 
@@ -13,9 +14,9 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $tanamanAktif = TanamanDitanam::all();
+        $konsultasiBaru = Konsultasi::pendingUntukAdmin()->count();
 
-        return view('admin.dashboard');
+        return view('admin.dashboard', compact('konsultasiBaru'));
     }
     public function kelolaData(Request $request)
     {

@@ -8,8 +8,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         * {
@@ -671,25 +670,15 @@
 
                 <div class="filter-group search-group">
 
-                    <label for="search">Cari Tanaman / Pengguna</label>
+                    <label for="search">Cari Pengguna</label>
 
                     <div class="search-wrapper">
 
-                        <input
-                            type="text"
-                            id="search"
-                            placeholder="Ketik nama pengguna..."
-                            value=""
-                            autocomplete="off"
-                            aria-label="Cari nama atau email pengguna"
-                            aria-autocomplete="list"
-                            aria-expanded="false"
-                            aria-controls="suggestionBox">
+                        <input type="text" id="search" placeholder="Ketik nama pengguna..." value=""
+                            autocomplete="off" aria-label="Cari nama atau email pengguna" aria-autocomplete="list"
+                            aria-expanded="false" aria-controls="suggestionBox">
 
-                        <div
-                            class="suggestion-box"
-                            id="suggestionBox"
-                            role="listbox">
+                        <div class="suggestion-box" id="suggestionBox" role="listbox">
                         </div>
 
                     </div>
@@ -697,29 +686,6 @@
                 </div>
 
 
-                <div class="filter-group condition-group">
-
-                    <label for="kondisi">Kondisi</label>
-
-                    <select name="kondisi" id="kondisi">
-
-                        <option value="">Semua Kondisi</option>
-
-                        <option value="Sehat" {{ request('kondisi') == 'Sehat' ? 'selected' : '' }}>
-                            Sehat
-                        </option>
-
-                        <option value="Perhatian" {{ request('kondisi') == 'Perhatian' ? 'selected' : '' }}>
-                            Perhatian
-                        </option>
-
-                        <option value="Terkena Hama" {{ request('kondisi') == 'Terkena Hama' ? 'selected' : '' }}>
-                            Terkena Hama
-                        </option>
-
-                    </select>
-
-                </div>
 
 
 
@@ -751,48 +717,42 @@
             <div class="user-list" id="userList">
 
                 @forelse ($pengguna as $user)
+                    <div class="user-card" data-name="{{ strtolower($user->nama ?? ($user->username ?? 'Pengguna')) }}"
+                        data-email="{{ strtolower($user->email ?? '') }}">
 
-                <div
-                    class="user-card"
-                    data-name="{{ strtolower($user->nama ?? $user->username ?? 'Pengguna') }}"
-                    data-email="{{ strtolower($user->email ?? '') }}">
+                        <div class="user-info">
 
-                    <div class="user-info">
+                            <div class="user-avatar">
+                                {{ strtoupper(substr($user->nama ?? ($user->username ?? 'U'), 0, 1)) }}
+                            </div>
 
-                        <div class="user-avatar">
-                            {{ strtoupper(substr($user->nama ?? $user->username ?? 'U', 0, 1)) }}
+                            <div class="user-details">
+
+                                <h4>
+                                    {{ $user->nama ?? ($user->username ?? 'Pengguna') }}
+                                </h4>
+
+                                <p>
+                                    {{ $user->email ?? 'Pengguna Urban Farming' }}
+                                </p>
+
+                            </div>
+
                         </div>
 
-                        <div class="user-details">
+                        <a href="{{ route('admin.monitoring.tanaman', $user->id_pemilik_tanaman) }}" class="btn-view">
 
-                            <h4>
-                                {{ $user->nama ?? $user->username ?? 'Pengguna' }}
-                            </h4>
+                            Lihat Tanaman 
 
-                            <p>
-                                {{ $user->email ?? 'Pengguna Urban Farming' }}
-                            </p>
-
-                        </div>
+                        </a>
 
                     </div>
 
-                    <a
-                        href="{{ route('admin.monitoring.tanaman', $user->id_pemilik_tanaman) }}"
-                        class="btn-view">
-
-                        Lihat Tanaman →
-
-                    </a>
-
-                </div>
-
                 @empty
 
-                <div class="empty-user">
-                    Belum ada pengguna yang terdaftar.
-                </div>
-
+                    <div class="empty-user">
+                        Belum ada pengguna yang terdaftar.
+                    </div>
                 @endforelse
 
             </div>
