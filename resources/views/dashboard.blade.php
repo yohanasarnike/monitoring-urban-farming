@@ -5,30 +5,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Urban Farming Monitoring</title>
-    <!-- Google Fonts & FontAwesome untuk Icon -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/dashboardUtama.css') }}">
+    <style>
+        body {
+            background-image: url('/img/bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .feature-card {
+            position: relative;
+        }
+
+        .konsultasi-dot {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 11px;
+            height: 11px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px #fee2e2;
+        }
+    </style>
 </head>
-<style>
-    body {
-        background-image: url('/img/bg.png');
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
-        background-attachment: fixed;
-    }
-</style>
 
 <body>
-    
 
-    <!-- Navbar Web -->
     <div class="navbar">
-        <h2 style="">🌱 Selamat Datang, {{ Auth::user()->nama ?? Auth::user()->username }}!</h2>
+        <h2>🌱 Selamat Datang, {{ Auth::user()->nama ?? Auth::user()->username }}!</h2>
         <div class="nav-links">
             <a href="/dashboard" class="active">Beranda</a>
-            <a href="/notifikasi" style="position: relative; display: inline-flex; align-items: center; gap: 6px;">
+            <a href="{{ url('/notifikasi') }}" style="position: relative; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
                 <span style="position: relative; display: inline-flex; align-items: center;">
                     <i class="fa-regular fa-bell" style="font-size: 1.15rem;"></i>
                     @if(isset($jumlahNotifBelumDikerjakan) && $jumlahNotifBelumDikerjakan > 0)
@@ -59,24 +71,18 @@
             <a href="/profil"><i class="fa-regular fa-user"></i> Profil</a>
             <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                 @csrf
-                <!-- <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0 10px;">
-                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
-                </button> -->
-
             </form>
         </div>
     </div>
 
     <div class="main-container">
 
-        <!-- Notifikasi Pesan Sukses dari Form -->
         @if(session('success'))
         <div class="alert-success">
             <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
         </div>
         @endif
 
-        <!-- Banner Selamat Datang -->
         <div class="welcome-banner">
             <div class="welcome-text">
                 <h1>Kelola Kebun Urban Anda</h1>
@@ -84,7 +90,6 @@
             </div>
         </div>
 
-        <!-- 3 Fitur Utama (Jadwal, Tambah tanaman, Konsultasi) -->
         <div class="features-grid">
             <a href="/jadwal-perawatan" class="feature-card">
                 <div class="feature-icon">
@@ -103,6 +108,9 @@
             </a>
 
             <a href="/konsultasi" class="feature-card">
+                @if(isset($adaBalasanKonsultasi) && $adaBalasanKonsultasi)
+                    <span class="konsultasi-dot" title="Ada balasan baru dari admin"></span>
+                @endif
                 <div class="feature-icon">
                     <i class="fa-regular fa-comments"></i>
                 </div>
@@ -111,14 +119,11 @@
             </a>
         </div>
 
-
-        <!-- Bagian Daftar Tanaman Aktif -->
         <h3 class="section-title">Tanaman Aktif Anda</h3>
 
         <div class="plant-grid">
             @forelse($tanamanAktif as $tanaman)
             <div class="plant-card">
-                <!-- Icon / Ilustrasi Tanaman Sederhana -->
                 <div style="background: #e9f5ed; height: 120px; display: flex; align-items: center; justify-content: center; color: #2d6a4f; font-size: 40px;">
                     <i class="fa-solid fa-seedling"></i>
                 </div>

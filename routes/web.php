@@ -119,13 +119,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::get('/konsultasi/{userId}/messages', [AdminController::class, 'konsultasiFetchMessages'])
         ->name('admin.konsultasi.messages');
+
+    // Notifikasi Admin
+    Route::get('/notifikasi', [AdminController::class, 'notifikasi'])
+        ->name('admin.notifikasi');
 });
 
 //dashboard admin
 Route::middleware(['auth'])->group(function () {
-    Route::get('/admin/dashboard', [DashboardController::class, 'index'])
-        ->name('admin.dashboard');
-
 //kelola data tanaman
     Route::get('/kelola-data', [DashboardController::class, 'kelolaData'])
         ->name('admin.kelola-data');

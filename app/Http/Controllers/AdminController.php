@@ -11,27 +11,122 @@ use App\Models\Konsultasi;
 
 class AdminController extends Controller
 {
-    // ==========================================
-    // DASHBOARD ADMIN
-    // ==========================================
-
     public function index()
     {
-        $konsultasiBaru = DB::table('konsultasi')
-            ->where(function ($q) {
-                $q->whereNull('status')
-                    ->orWhere('status', '')
-                    ->orWhere('status', 'belum_ditangani');
+        $allChats = DB::table('konsultasi')
+            ->orderBy('id_konsultasi', 'desc')
+            ->get();
+
+        $konsultasiBaru = $allChats
+            ->groupBy('id_pemilik_tanaman')
+            ->filter(function ($items) {
+                $latest = $items->first();
+                $status = strtolower(trim($latest->status ?? ''));
+
+                if (in_array($status, ['selesai', 'ditolak', 'ditutup'])) {
+                    return false;
+                }
+
+                $belumDibalas = !empty($latest->pertanyaan_konsultasi) && empty($latest->jawaban_konsultasi);
+                $belumDitangani = ($status === '' || $status === 'belum_ditangani');
+
+                return $belumDibalas || $belumDitangani;
             })
-            ->distinct('id_pemilik_tanaman')
-            ->count('id_pemilik_tanaman');
+            ->count();
 
         return view('admin.dashboard', compact('konsultasiBaru'));
     }
 
-    // ==========================================
-    // DAFTAR PENGGUNA, PENCARIAN, DAN FILTER
-    // ==========================================
+    public function notifikasi()
+    {
+        Carbon::setLocale('id');
+        $startOfWeek = Carbon::now()->startOfWeek();
+        $endOfWeek = Carbon::now()->endOfWeek();
+
+        $allChats = DB::table('konsultasi as k')
+            ->join('pemilik_tanaman as p', 'p.id_pemilik_tanaman', '=', 'k.id_pemilik_tanaman')
+            ->select('k.*', 'p.username')
+            ->orderBy('k.id_konsultasi', 'desc')
+            ->get();
+
+        // Cek per user apakah pesan terakhirnya belum dibalas oleh admin
+        $statusBelumTeratasi = [];
+        foreach ($allChats->groupBy('id_pemilik_tanaman') as $uid => $items) {
+            $latest = $items->first();
+            $status = strtolower(trim($latest->status ?? ''));
+
+            if (in_array($status, ['selesai', 'ditolak', 'ditutup'])) {
+                $statusBelumTeratasi[$uid] = false;
+            } else {
+                $belumDibalas = !empty($latest->pertanyaan_konsultasi) && empty($latest->jawaban_konsultasi);
+                $belumDitangani = ($status === '' || $status === 'belum_ditangani');
+                $statusBelumTeratasi[$uid] = ($belumDibalas || $belumDitangani);
+            }
+        }
+
+        $hariIni = [];
+        $mingguIni = [];
+
+        $pesanMasuk = $allChats->filter(function ($row) {
+            return !empty($row->pertanyaan_konsultasi);
+        });
+
+        foreach ($pesanMasuk as $chat) {
+            $tgl = !empty($chat->waktu_konsultasi)
+                ? Carbon::parse($chat->waktu_konsultasi)
+                : Carbon::now();
+
+            if (!$tgl->isToday() && !$tgl->between($startOfWeek, $endOfWeek)) {
+                continue;
+            }
+
+            $teksPesan = '';
+            $gagalDekrip = false;
+
+            try {
+                $teksPesan = Crypt::decryptString($chat->pertanyaan_konsultasi);
+            } catch (DecryptException $e) {
+                if (str_starts_with(trim($chat->pertanyaan_konsultasi), 'eyJpdiI6')) {
+                    $gagalDekrip = true;
+                } else {
+                    $teksPesan = $chat->pertanyaan_konsultasi;
+                }
+            }
+
+            if ($gagalDekrip || trim($teksPesan) === '') {
+                $kalimat = 'mengirim pesan konsultasi baru';
+            } else {
+                $ringkasan = mb_strlen($teksPesan) > 75
+                    ? mb_substr($teksPesan, 0, 75) . '...'
+                    : $teksPesan;
+                $kalimat = "mengirim pesan konsultasi: \"{$ringkasan}\"";
+            }
+
+            $belumDibalas = $statusBelumTeratasi[$chat->id_pemilik_tanaman] ?? false;
+
+            $itemNotif = [
+                'id' => 'admin_chat_' . $chat->id_konsultasi,
+                'user_id' => $chat->id_pemilik_tanaman,
+                'url' => route('admin.konsultasi.chat', $chat->id_pemilik_tanaman),
+                'nama' => $chat->username,
+                'pesan' => $kalimat,
+                'belum_dibalas' => $belumDibalas,
+                'waktu' => $tgl->isToday()
+                    ? $tgl->diffForHumans()
+                    : strtolower($tgl->translatedFormat('d F')),
+            ];
+
+            if ($tgl->isToday()) {
+                $hariIni[] = $itemNotif;
+            } else {
+                $mingguIni[] = $itemNotif;
+            }
+        }
+
+        $jumlahNotifBaru = collect($hariIni)->where('belum_dibalas', true)->count();
+
+        return view('admin.notifications', compact('hariIni', 'mingguIni', 'jumlahNotifBaru'));
+    }
 
     public function monitoring(Request $request)
     {
@@ -52,10 +147,7 @@ class AdminController extends Controller
         $query->selectSub(function ($subquery) {
             $subquery->from('tanaman_ditanam as td')
                 ->selectRaw('GROUP_CONCAT(DISTINCT td.jenis_bibit SEPARATOR ", ")')
-                ->whereColumn(
-                    'td.id_pemilik_tanaman',
-                    'p.id_pemilik_tanaman'
-                );
+                ->whereColumn('td.id_pemilik_tanaman', 'p.id_pemilik_tanaman');
         }, 'daftar_tanaman');
 
         if ($search !== '') {
@@ -65,15 +157,8 @@ class AdminController extends Controller
                     ->orWhereExists(function ($subquery) use ($search) {
                         $subquery->select(DB::raw(1))
                             ->from('tanaman_ditanam as td')
-                            ->whereColumn(
-                                'td.id_pemilik_tanaman',
-                                'p.id_pemilik_tanaman'
-                            )
-                            ->where(
-                                'td.jenis_bibit',
-                                'LIKE',
-                                "%{$search}%"
-                            );
+                            ->whereColumn('td.id_pemilik_tanaman', 'p.id_pemilik_tanaman')
+                            ->where('td.jenis_bibit', 'LIKE', "%{$search}%");
                     });
             });
         }
@@ -82,26 +167,15 @@ class AdminController extends Controller
             $query->whereExists(function ($subquery) use ($kondisi, $tanggal) {
                 $subquery->select(DB::raw(1))
                     ->from('perawatan as pr')
-                    ->join(
-                        'tanaman_ditanam as td',
-                        'td.id_tanaman_ditanam',
-                        '=',
-                        'pr.id_tanaman_ditanam'
-                    )
-                    ->whereColumn(
-                        'td.id_pemilik_tanaman',
-                        'p.id_pemilik_tanaman'
-                    );
+                    ->join('tanaman_ditanam as td', 'td.id_tanaman_ditanam', '=', 'pr.id_tanaman_ditanam')
+                    ->whereColumn('td.id_pemilik_tanaman', 'p.id_pemilik_tanaman');
 
                 if ($kondisi !== '') {
                     $subquery->where('pr.kondisi', $kondisi);
                 }
 
                 if ($tanggal !== '') {
-                    $subquery->whereDate(
-                        'pr.tanggal_perawatan',
-                        $tanggal
-                    );
+                    $subquery->whereDate('pr.tanggal_perawatan', $tanggal);
                 }
             });
         }
@@ -109,56 +183,25 @@ class AdminController extends Controller
         $pengguna = $query->orderBy('p.username')->get();
 
         $totalDipantau = DB::table('tanaman_ditanam as td')
-            ->join(
-                'pemilik_tanaman as p',
-                'p.id_pemilik_tanaman',
-                '=',
-                'td.id_pemilik_tanaman'
-            )
+            ->join('pemilik_tanaman as p', 'p.id_pemilik_tanaman', '=', 'td.id_pemilik_tanaman')
             ->where('p.ROLE', 'pengguna')
             ->count('td.id_tanaman_ditanam');
 
         $rekapPerawatan = DB::table('perawatan as pr')
-            ->join(
-                'tanaman_ditanam as td',
-                'td.id_tanaman_ditanam',
-                '=',
-                'pr.id_tanaman_ditanam'
-            )
-            ->join(
-                'pemilik_tanaman as p',
-                'p.id_pemilik_tanaman',
-                '=',
-                'td.id_pemilik_tanaman'
-            )
+            ->join('tanaman_ditanam as td', 'td.id_tanaman_ditanam', '=', 'pr.id_tanaman_ditanam')
+            ->join('pemilik_tanaman as p', 'p.id_pemilik_tanaman', '=', 'td.id_pemilik_tanaman')
             ->where('p.ROLE', 'pengguna')
             ->whereNotNull('pr.tanggal_perawatan');
 
-        $kondisiSehat = (clone $rekapPerawatan)
-            ->where('pr.kondisi', 'Sehat')
-            ->count();
-
-        $terkenaHama = (clone $rekapPerawatan)
-            ->whereIn('pr.kondisi', ['Perhatian', 'Terkena Hama'])
-            ->count();
-
+        $kondisiSehat = (clone $rekapPerawatan)->where('pr.kondisi', 'Sehat')->count();
+        $terkenaHama = (clone $rekapPerawatan)->whereIn('pr.kondisi', ['Perhatian', 'Terkena Hama'])->count();
         $perawatanSelesai = 0;
 
         return view(
             'admin.monitoring',
-            compact(
-                'pengguna',
-                'totalDipantau',
-                'kondisiSehat',
-                'terkenaHama',
-                'perawatanSelesai'
-            )
+            compact('pengguna', 'totalDipantau', 'kondisiSehat', 'terkenaHama', 'perawatanSelesai')
         );
     }
-
-    // ==========================================
-    // MENAMPILKAN TANAMAN MILIK PENGGUNA
-    // ==========================================
 
     public function tanaman($id)
     {
@@ -177,14 +220,10 @@ class AdminController extends Controller
             ->get();
 
         foreach ($tanaman as $item) {
-            $tanggalTanam = Carbon::parse($item->tanggal_tanam)
-                ->startOfDay();
+            $tanggalTanam = Carbon::parse($item->tanggal_tanam)->startOfDay();
 
             $perawatan = DB::table('perawatan')
-                ->where(
-                    'id_tanaman_ditanam',
-                    $item->id_tanaman_ditanam
-                )
+                ->where('id_tanaman_ditanam', $item->id_tanaman_ditanam)
                 ->where('id_pemilik_tanaman', $id)
                 ->whereNotNull('tanggal_perawatan')
                 ->whereNotNull('tinggi_tanaman')
@@ -200,12 +239,8 @@ class AdminController extends Controller
                         ->greaterThanOrEqualTo($tanggalTanam);
                 })
                 ->groupBy(function ($data) use ($tanggalTanam) {
-                    $tanggal = Carbon::parse(
-                        $data->tanggal_perawatan
-                    )->startOfDay();
-
+                    $tanggal = Carbon::parse($data->tanggal_perawatan)->startOfDay();
                     $hari = $tanggalTanam->diffInDays($tanggal);
-
                     return (int) floor($hari / 7) + 1;
                 })
                 ->map(function ($items, $minggu) {
@@ -232,25 +267,13 @@ class AdminController extends Controller
         return view('admin.tanaman', compact('pengguna', 'tanaman'));
     }
 
-    // ==========================================
-    // DETAIL MONITORING TANAMAN
-    // ==========================================
-
     public function detailMonitoring($id)
     {
         $data = DB::table('tanaman_ditanam')
-            ->join(
-                'pemilik_tanaman',
-                'tanaman_ditanam.id_pemilik_tanaman',
-                '=',
-                'pemilik_tanaman.id_pemilik_tanaman'
-            )
+            ->join('pemilik_tanaman', 'tanaman_ditanam.id_pemilik_tanaman', '=', 'pemilik_tanaman.id_pemilik_tanaman')
             ->where('tanaman_ditanam.id_tanaman_ditanam', $id)
             ->where('pemilik_tanaman.ROLE', 'pengguna')
-            ->select(
-                'tanaman_ditanam.*',
-                'pemilik_tanaman.username'
-            )
+            ->select('tanaman_ditanam.*', 'pemilik_tanaman.username')
             ->first();
 
         if (!$data) {
@@ -259,10 +282,7 @@ class AdminController extends Controller
 
         $perawatan = DB::table('perawatan')
             ->where('id_tanaman_ditanam', $id)
-            ->where(
-                'id_pemilik_tanaman',
-                $data->id_pemilik_tanaman
-            )
+            ->where('id_pemilik_tanaman', $data->id_pemilik_tanaman)
             ->whereNotNull('tinggi_tanaman')
             ->whereNotNull('tanggal_perawatan')
             ->orderBy('tanggal_perawatan')
@@ -270,8 +290,7 @@ class AdminController extends Controller
             ->orderBy('id_jadwal')
             ->get();
 
-        $tanggalTanam = Carbon::parse($data->tanggal_tanam)
-            ->startOfDay();
+        $tanggalTanam = Carbon::parse($data->tanggal_tanam)->startOfDay();
 
         $perkembangan = $perawatan
             ->filter(function ($item) use ($tanggalTanam) {
@@ -280,14 +299,8 @@ class AdminController extends Controller
                     ->greaterThanOrEqualTo($tanggalTanam);
             })
             ->groupBy(function ($item) use ($tanggalTanam) {
-                $tanggalPerawatan = Carbon::parse(
-                    $item->tanggal_perawatan
-                )->startOfDay();
-
-                $hari = $tanggalTanam->diffInDays(
-                    $tanggalPerawatan
-                );
-
+                $tanggalPerawatan = Carbon::parse($item->tanggal_perawatan)->startOfDay();
+                $hari = $tanggalTanam->diffInDays($tanggalPerawatan);
                 return (int) floor($hari / 7) + 1;
             })
             ->map(function ($items, $minggu) {
@@ -302,20 +315,10 @@ class AdminController extends Controller
             })
             ->values();
 
-        $umurTanaman = max(
-            0,
-            $tanggalTanam->diffInDays(Carbon::today()->startOfDay())
-        );
+        $umurTanaman = max(0, $tanggalTanam->diffInDays(Carbon::today()->startOfDay()));
 
-        return view(
-            'admin.detail-monitoring',
-            compact('data', 'perkembangan', 'umurTanaman')
-        );
+        return view('admin.detail-monitoring', compact('data', 'perkembangan', 'umurTanaman'));
     }
-
-    // ==========================================
-    // UPDATE KONDISI DAN CATATAN
-    // ==========================================
 
     public function updateKondisiCatatan(Request $request, $id)
     {
@@ -325,26 +328,16 @@ class AdminController extends Controller
         ]);
 
         $perawatan = DB::table('perawatan as pr')
-            ->join(
-                'pemilik_tanaman as p',
-                'p.id_pemilik_tanaman',
-                '=',
-                'pr.id_pemilik_tanaman'
-            )
+            ->join('pemilik_tanaman as p', 'p.id_pemilik_tanaman', '=', 'pr.id_pemilik_tanaman')
             ->where('pr.id_jadwal', $id)
             ->where('p.ROLE', 'pengguna')
             ->select('pr.id_jadwal')
             ->first();
 
         if (!$perawatan) {
-            return back()->with(
-                'error',
-                'Data perawatan tidak ditemukan.'
-            );
+            return back()->with('error', 'Data perawatan tidak ditemukan.');
         }
 
-        // Admin hanya mengubah kondisi dan keterangan.
-        // Tanggal update tetap mengikuti aktivitas pengguna.
         DB::table('perawatan')
             ->where('id_jadwal', $id)
             ->update([
@@ -352,15 +345,8 @@ class AdminController extends Controller
                 'keterangan' => $request->keterangan,
             ]);
 
-        return back()->with(
-            'success',
-            'Kondisi dan catatan berhasil disimpan.'
-        );
+        return back()->with('success', 'Kondisi dan catatan berhasil disimpan.');
     }
-
-    // ==========================================
-    // KONSULTASI ADMIN (DAFTAR, STATUS & CHAT)
-    // ==========================================
 
     public function konsultasi(Request $request)
     {
@@ -368,17 +354,8 @@ class AdminController extends Controller
         $search = trim($request->query('search', ''));
 
         $allChats = DB::table('konsultasi as k')
-            ->join(
-                'pemilik_tanaman as p',
-                'p.id_pemilik_tanaman',
-                '=',
-                'k.id_pemilik_tanaman'
-            )
-            ->select(
-                'k.*',
-                'p.username',
-                'p.email'
-            )
+            ->join('pemilik_tanaman as p', 'p.id_pemilik_tanaman', '=', 'k.id_pemilik_tanaman')
+            ->select('k.*', 'p.username', 'p.email')
             ->orderBy('k.id_konsultasi', 'desc')
             ->get();
 
@@ -390,19 +367,13 @@ class AdminController extends Controller
 
                 if ($rawStatus === 'berjalan') {
                     $normalizedStatus = 'berjalan';
-                } elseif (
-                    in_array(
-                        $rawStatus,
-                        ['selesai', 'ditolak', 'ditutup']
-                    )
-                ) {
+                } elseif (in_array($rawStatus, ['selesai', 'ditolak', 'ditutup'])) {
                     $normalizedStatus = 'selesai';
                 } else {
                     $normalizedStatus = 'belum_ditangani';
                 }
 
                 $previewText = '';
-
                 $targetText = !empty($latest->pertanyaan_konsultasi)
                     ? $latest->pertanyaan_konsultasi
                     : ($latest->jawaban_konsultasi ?? '');
@@ -416,15 +387,11 @@ class AdminController extends Controller
                 }
 
                 $unreadCount = $items->filter(function ($row) {
-                    return !empty($row->pertanyaan_konsultasi)
-                        && empty($row->jawaban_konsultasi);
+                    return !empty($row->pertanyaan_konsultasi) && empty($row->jawaban_konsultasi);
                 })->count();
 
                 $tanamanUser = DB::table('tanaman_ditanam')
-                    ->where(
-                        'id_pemilik_tanaman',
-                        $latest->id_pemilik_tanaman
-                    )
+                    ->where('id_pemilik_tanaman', $latest->id_pemilik_tanaman)
                     ->value('jenis_bibit');
 
                 return (object) [
@@ -436,9 +403,7 @@ class AdminController extends Controller
                     'raw_status' => $rawStatus,
                     'unread_count' => $unreadCount > 0 ? $unreadCount : 1,
                     'waktu' => $latest->waktu_konsultasi,
-                    'topik' => $tanamanUser
-                        ? "Perawatan {$tanamanUser}"
-                        : 'Konsultasi Tanaman',
+                    'topik' => $tanamanUser ? "Perawatan {$tanamanUser}" : 'Konsultasi Tanaman',
                 ];
             })
             ->values();
@@ -446,28 +411,15 @@ class AdminController extends Controller
         if ($search !== '') {
             $groupedByUser = $groupedByUser
                 ->filter(function ($u) use ($search) {
-                    return str_contains(
-                        strtolower($u->username),
-                        strtolower($search)
-                    ) || str_contains(
-                        strtolower($u->email ?? ''),
-                        strtolower($search)
-                    );
+                    return str_contains(strtolower($u->username), strtolower($search))
+                        || str_contains(strtolower($u->email ?? ''), strtolower($search));
                 })
                 ->values();
         }
 
-        $countBelum = $groupedByUser
-            ->where('status', 'belum_ditangani')
-            ->count();
-
-        $countBerjalan = $groupedByUser
-            ->where('status', 'berjalan')
-            ->count();
-
-        $countSelesai = $groupedByUser
-            ->where('status', 'selesai')
-            ->count();
+        $countBelum = $groupedByUser->where('status', 'belum_ditangani')->count();
+        $countBerjalan = $groupedByUser->where('status', 'berjalan')->count();
+        $countSelesai = $groupedByUser->where('status', 'selesai')->count();
 
         $totalHariIni = DB::table('konsultasi')
             ->whereDate('waktu_konsultasi', Carbon::today())
@@ -478,21 +430,11 @@ class AdminController extends Controller
             $totalHariIni = $countBelum + $countBerjalan;
         }
 
-        $listKonsultasi = $groupedByUser
-            ->where('status', $tab)
-            ->values();
+        $listKonsultasi = $groupedByUser->where('status', $tab)->values();
 
         return view(
             'admin.konsultasi',
-            compact(
-                'tab',
-                'search',
-                'listKonsultasi',
-                'countBelum',
-                'countBerjalan',
-                'countSelesai',
-                'totalHariIni'
-            )
+            compact('tab', 'search', 'listKonsultasi', 'countBelum', 'countBerjalan', 'countSelesai', 'totalHariIni')
         );
     }
 
@@ -504,30 +446,17 @@ class AdminController extends Controller
 
         DB::table('konsultasi')
             ->where('id_pemilik_tanaman', $userId)
-            ->update([
-                'status' => $request->status,
-            ]);
+            ->update(['status' => $request->status]);
 
         if ($request->status === 'berjalan') {
-            return redirect()->route(
-                'admin.konsultasi.chat',
-                $userId
-            );
+            return redirect()->route('admin.konsultasi.chat', $userId);
         }
 
-        $redirectTab = in_array(
-            $request->status,
-            ['selesai', 'ditolak']
-        )
-            ? 'selesai'
-            : $request->status;
+        $redirectTab = in_array($request->status, ['selesai', 'ditolak']) ? 'selesai' : $request->status;
 
         return redirect()
             ->route('admin.konsultasi', ['tab' => $redirectTab])
-            ->with(
-                'success',
-                'Status konsultasi berhasil diperbarui.'
-            );
+            ->with('success', 'Status konsultasi berhasil diperbarui.');
     }
 
     public function konsultasiChat($userId)
@@ -542,21 +471,13 @@ class AdminController extends Controller
 
         $messages = $this->getDecryptedUserChat($userId);
 
-        $latest = Konsultasi::where(
-            'id_pemilik_tanaman',
-            $userId
-        )
+        $latest = Konsultasi::where('id_pemilik_tanaman', $userId)
             ->orderBy('id_konsultasi', 'desc')
             ->first();
 
-        $sessionStatus = strtolower(
-            trim($latest->status ?? 'berjalan')
-        );
+        $sessionStatus = strtolower(trim($latest->status ?? 'berjalan'));
 
-        return view(
-            'admin.konsultasi-chat',
-            compact('pengguna', 'messages', 'sessionStatus')
-        );
+        return view('admin.konsultasi-chat', compact('pengguna', 'messages', 'sessionStatus'));
     }
 
     public function konsultasiReply(Request $request, $userId)
@@ -578,9 +499,7 @@ class AdminController extends Controller
 
         DB::table('konsultasi')
             ->where('id_pemilik_tanaman', $userId)
-            ->update([
-                'status' => 'berjalan',
-            ]);
+            ->update(['status' => 'berjalan']);
 
         return response()->json([
             'status' => 'success',
@@ -603,31 +522,22 @@ class AdminController extends Controller
 
     private function getDecryptedUserChat($userId)
     {
-        $messages = Konsultasi::where(
-            'id_pemilik_tanaman',
-            $userId
-        )
+        $messages = Konsultasi::where('id_pemilik_tanaman', $userId)
             ->orderBy('id_konsultasi', 'asc')
             ->get();
 
         foreach ($messages as $msg) {
             if (!empty($msg->pertanyaan_konsultasi)) {
                 try {
-                    $msg->pertanyaan_konsultasi = Crypt::decryptString(
-                        $msg->pertanyaan_konsultasi
-                    );
+                    $msg->pertanyaan_konsultasi = Crypt::decryptString($msg->pertanyaan_konsultasi);
                 } catch (DecryptException $e) {
-                    // Pesan sudah dalam bentuk teks biasa.
                 }
             }
 
             if (!empty($msg->jawaban_konsultasi)) {
                 try {
-                    $msg->jawaban_konsultasi = Crypt::decryptString(
-                        $msg->jawaban_konsultasi
-                    );
+                    $msg->jawaban_konsultasi = Crypt::decryptString($msg->jawaban_konsultasi);
                 } catch (DecryptException $e) {
-                    // Pesan sudah dalam bentuk teks biasa.
                 }
             }
         }
