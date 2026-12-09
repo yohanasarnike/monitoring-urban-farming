@@ -388,7 +388,6 @@
         .growth-section {
             width: 100%;
             margin: 0 auto;
-            overflow-x: auto;
         }
 
         .growth-section h3 {
@@ -401,7 +400,6 @@
 
         .growth-table {
             width: 100%;
-            min-width: 650px;
             border-collapse: collapse;
             background: white;
             border-radius: 12px;
@@ -938,7 +936,6 @@
                                 <th>Minggu</th>
                                 <th>Tinggi Tanaman</th>
                                 <th>Kondisi</th>
-                                <th>Tanggal Update</th>
                             </tr>
                         </thead>
 
@@ -987,12 +984,6 @@
                                     </span>
                                 </td>
 
-                                <td>
-                                    {{ $perkembangan->tanggal_update
-                                        ? \Carbon\Carbon::parse($perkembangan->tanggal_update)->format('d M Y, H:i')
-                                        : '-' }}
-                                </td>
-
                             </tr>
 
                             <!-- DETAIL MONITORING MINGGU -->
@@ -1000,7 +991,7 @@
                                 id="week-{{ $item->id_tanaman_ditanam }}-{{ $perkembangan->minggu }}"
                                 class="week-detail">
 
-                                <td colspan="4">
+                                <td colspan="3">
 
                                     <form
                                         class="admin-edit-form"
@@ -1041,19 +1032,6 @@
 
                                                 <span>
                                                     {{ $perkembangan->ph ?? '-' }}
-                                                </span>
-
-                                            </div>
-
-                                            <!-- TANGGAL UPDATE TERAKHIR -->
-                                            <div class="detail-item">
-
-                                                <strong>Terakhir Diperbarui</strong>
-
-                                                <span>
-                                                    {{ $perkembangan->tanggal_update
-                                                        ? \Carbon\Carbon::parse($perkembangan->tanggal_update)->format('d M Y, H:i')
-                                                        : 'Belum diperbarui' }}
                                                 </span>
 
                                             </div>
@@ -1138,7 +1116,7 @@
                             @empty
 
                             <tr>
-                                <td colspan="4" class="empty-growth">
+                                <td colspan="3" class="empty-growth">
                                     Belum ada data perkembangan tanaman.
                                 </td>
                             </tr>
