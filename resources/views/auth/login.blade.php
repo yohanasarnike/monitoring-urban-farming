@@ -597,14 +597,14 @@
                 </div>
                 <!-- input password End -->
 
-                <!-- lupa password start -->
-                <a href="{{ route('password.request') }}" class="forgot-link">Lupa password?</a>
+                {{-- <!-- lupa password start -->
+                <a href="{{ route('password.request') }}" class="forgot-link">Lupa password?</a> --}}
 
                 <!-- buttono login -->
                 <button type="submit" class="btn-login">Login</button>
             </form>
 
-            <!-- pembatas -->
+            {{-- <!-- pembatas -->
             <div class="divider">atau</div>
 
             <!-- Tombol goggle -->
@@ -617,7 +617,7 @@
                     <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"></path>
                 </svg>
                 Lanjutkan dengan Google
-            </a>
+            </a> --}}
             <!-- lupa password end -->
 
             <!-- Link ke halaman registrasinya -->
