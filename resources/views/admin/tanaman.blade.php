@@ -811,7 +811,9 @@
             @foreach ($tanaman as $item)
 
                 @php
-                    $latestPerkembangan = $item->perkembangan->sortBy('minggu')->last();
+                    $latestPerkembangan = $item->perkembangan
+                        ->sortBy(fn ($p) => ($p->tanggal ?? '') . ' ' . ($p->waktu ?? '') . ' ' . str_pad((string) $p->id_jadwal, 10, '0', STR_PAD_LEFT))
+                        ->last();
 
                     $kondisiTerbaru = strtolower(trim($latestPerkembangan->kondisi ?? ''));
 

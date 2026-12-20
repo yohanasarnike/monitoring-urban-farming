@@ -374,8 +374,11 @@
             <!-- Kolom Kiri: Widget Kalender & Filter -->
             <div class="calendar-card">
                 @php
-                $month = request('month', \Carbon\Carbon::now()->month);
-                $year = request('year', \Carbon\Carbon::now()->year);
+                $defaultCalDate = request('tanggal')
+                    ? \Carbon\Carbon::parse(request('tanggal'))
+                    : \Carbon\Carbon::now();
+                $month = request('month', $defaultCalDate->month);
+                $year = request('year', $defaultCalDate->year);
                 $currentCalendarDate = \Carbon\Carbon::createFromDate($year, $month, 1);
                 $prevMonth = $currentCalendarDate->copy()->subMonth();
                 $nextMonth = $currentCalendarDate->copy()->addMonth();
@@ -470,6 +473,39 @@
                     </a>
                     @endif
                 </div>
+
+                @if($tanamanPilih && !empty($tanamanPilih->estimasi_panen))
+                <div style="margin-bottom: 18px; padding: 14px 16px; background: linear-gradient(135deg, #f0f9f3, #e6f4ea); border: 1px solid #b7dfc4; border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 700; color: #1b4332;">
+                            🧺 Estimasi Panen {{ $tanamanPilih->jenis_bibit }}: {{ $tanamanPilih->estimasi_panen->translatedFormat('d F Y') }}
+                        </div>
+                        <div style="font-size: 12px; color: #2d6a4f; margin-top: 2px;">
+                            Status: <b>{{ $tanamanPilih->status_estimasi_panen }}</b> ({{ $tanamanPilih->persen_panen ?? 0 }}% masa tumbuh)
+                        </div>
+                    </div>
+                    <a href="{{ route('jadwal.index', ['id' => $tanamanPilih->id_tanaman_ditanam, 'tanggal' => $tanamanPilih->estimasi_panen->format('Y-m-d'), 'month' => $tanamanPilih->estimasi_panen->month, 'year' => $tanamanPilih->estimasi_panen->year]) }}"
+                       style="font-size: 12px; font-weight: 600; color: #ffffff; background: #2d6a4f; padding: 7px 14px; border-radius: 8px; text-decoration: none;">
+                        Lihat Tanggal Panen →
+                    </a>
+                </div>
+                @elseif(!$tanamanPilih && $tanamanAktif->contains(fn ($t) => !empty($t->estimasi_panen)))
+                <div style="margin-bottom: 18px; padding: 12px 14px; background: #f7fbf8; border: 1px solid #d7eadc; border-radius: 12px;">
+                    <div style="font-size: 12px; font-weight: 700; color: #1b4332; margin-bottom: 8px;">
+                        🧺 Ringkasan Estimasi Panen Tanaman
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        @foreach($tanamanAktif as $t)
+                            @if(!empty($t->estimasi_panen))
+                            <a href="{{ route('jadwal.index', ['id' => $t->id_tanaman_ditanam, 'tanggal' => $t->estimasi_panen->format('Y-m-d'), 'month' => $t->estimasi_panen->month, 'year' => $t->estimasi_panen->year]) }}"
+                               style="font-size: 11px; color: #1b4332; background: #ffffff; border: 1px solid #cce3d3; padding: 6px 10px; border-radius: 8px; text-decoration: none;">
+                                <b>{{ $t->jenis_bibit }}</b>: {{ $t->estimasi_panen->translatedFormat('d M Y') }} ({{ $t->status_estimasi_panen }})
+                            </a>
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+                @endif
                 
 
                 

@@ -186,7 +186,10 @@ class AdminController extends Controller
                 )
                 ->where('id_pemilik_tanaman', $id)
                 ->whereNotNull('tanggal_perawatan')
-                ->whereNotNull('tinggi_tanaman')
+                ->where(function ($query) {
+                    $query->whereNotNull('tinggi_tanaman')
+                        ->orWhereNotNull('tanggal_update');
+                })
                 ->orderBy('tanggal_perawatan')
                 ->orderBy('waktu_perawatan')
                 ->orderBy('id_jadwal')
@@ -198,32 +201,27 @@ class AdminController extends Controller
                         ->startOfDay()
                         ->greaterThanOrEqualTo($tanggalTanam);
                 })
-                ->groupBy(function ($data) use ($tanggalTanam) {
+                ->map(function ($data) use ($tanggalTanam) {
                     $tanggal = Carbon::parse(
                         $data->tanggal_perawatan
                     )->startOfDay();
 
                     $hari = $tanggalTanam->diffInDays($tanggal);
-
-                    return (int) floor($hari / 7) + 1;
-                })
-                // Ambil satu pencatatan terakhir setiap minggu
-                ->map(function ($items, $minggu) {
-                    $terakhir = $items->last();
+                    $minggu = (int) floor($hari / 7) + 1;
 
                     return (object) [
-                        'id_jadwal' => $terakhir->id_jadwal,
+                        'id_jadwal' => $data->id_jadwal,
                         'minggu' => $minggu,
-                        'tanggal' => $terakhir->tanggal_perawatan,
-                        'tanggal_update' => $terakhir->tanggal_update,
-                        'waktu' => $terakhir->waktu_perawatan ?? '-',
-                        'tinggi_tanaman' => $terakhir->tinggi_tanaman ?? '-',
-                        'suhu' => $terakhir->suhu ?? '-',
-                        'ph' => $terakhir->pH_tanaman ?? '-',
-                        'kondisi' => $terakhir->kondisi ?? '',
-                        'keterangan' => $terakhir->keterangan ?? '',
-                        'kelembapan' => $terakhir->kelembapan ?? '-',
-                        'jenis_pupuk' => $terakhir->jenis_pupuk ?? '-',
+                        'tanggal' => $data->tanggal_perawatan,
+                        'tanggal_update' => $data->tanggal_update,
+                        'waktu' => $data->waktu_perawatan ?? '-',
+                        'tinggi_tanaman' => $data->tinggi_tanaman ?? '-',
+                        'suhu' => $data->suhu ?? '-',
+                        'ph' => $data->pH_tanaman ?? '-',
+                        'kondisi' => $data->kondisi ?? '',
+                        'keterangan' => $data->keterangan ?? '',
+                        'kelembapan' => $data->kelembapan ?? '-',
+                        'jenis_pupuk' => $data->jenis_pupuk ?? '-',
                     ];
                 })
                 ->values();
@@ -275,7 +273,7 @@ class AdminController extends Controller
 
         $perkembangan = $perawatan
             ->filter(function ($item) use ($tanggalTanam) {
-                return Carbon::parse($item->tanggal_perawatan)
+                return $item->tinggi_tanaman !== null && Carbon::parse($item->tanggal_perawatan)
                     ->startOfDay()
                     ->greaterThanOrEqualTo($tanggalTanam);
             })
@@ -290,38 +288,17 @@ class AdminController extends Controller
 
                 return (int) floor($hari / 7) + 1;
             })
-            ->map(function ($items, $minggu) {
-
-                // Ambil data pengukuran tinggi terakhir dalam minggu
-                $dataTinggi = $items
-                    ->filter(function ($item) {
-                        return $item->tinggi_tanaman !== null;
-                    })
-                    ->last();
-
-                // Ambil tanggal update paling baru dalam minggu
-                $updateTerakhir = $items
-                    ->filter(function ($item) {
-                        return !empty($item->tanggal_update);
-                    })
-                    ->sortBy('tanggal_update')
-                    ->last();
-
-                // Minggu tanpa pengukuran tinggi tidak ditampilkan
-                if (!$dataTinggi) {
-                    return null;
-                }
-
-                return (object) [
-                    'minggu' => $minggu,
-                    'tinggi' => $dataTinggi->tinggi_tanaman,
-                    'tanggal' => $dataTinggi->tanggal_perawatan,
-                    'tanggal_update' => $updateTerakhir
-                        ? $updateTerakhir->tanggal_update
-                        : null,
-                ];
+            ->flatMap(function ($items, $minggu) {
+                return $items->values()->map(function ($item, $index) use ($minggu) {
+                    return (object) [
+                        'minggu' => $minggu,
+                        'pengukuran_ke' => $index + 1,
+                        'tinggi' => $item->tinggi_tanaman,
+                        'tanggal' => $item->tanggal_perawatan,
+                        'tanggal_update' => $item->tanggal_update ?? null,
+                    ];
+                });
             })
-            ->filter()
             ->values();
 
         $umurTanaman = max(

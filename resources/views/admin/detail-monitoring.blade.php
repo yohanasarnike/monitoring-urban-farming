@@ -315,7 +315,12 @@
 
                     @forelse ($perkembangan as $item)
                         <tr>
-                            <td>Minggu {{ $item->minggu }}</td>
+                            <td>
+                                Minggu {{ $item->minggu }}
+                                @if(!empty($item->pengukuran_ke))
+                                    (Pengukuran {{ $item->pengukuran_ke }})
+                                @endif
+                            </td>
 
                             <td>
                                 {{ number_format((float) $item->tinggi, 1, ',', '.') }} cm

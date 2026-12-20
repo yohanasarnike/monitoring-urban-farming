@@ -183,60 +183,88 @@ class NotifikasiController extends Controller
                 'perawatan.tanggal_perawatan',
                 'perawatan.waktu_perawatan',
                 'perawatan.jenis_pupuk',
+                'perawatan.kondisi',
                 'perawatan.keterangan',
                 'perawatan.status',
                 'tanaman_ditanam.jenis_bibit',
                 'tanaman_ditanam.lokasi_tanam'
             )
-            ->orderBy('perawatan.tanggal_perawatan', 'desc')
-            ->orderBy('perawatan.waktu_perawatan', 'desc')
+            ->orderBy('perawatan.tanggal_perawatan', 'asc')
+            ->orderBy('perawatan.waktu_perawatan', 'asc')
             ->get();
 
         $tanggalSudahTercatat = [];
+        $mingguIniJadwal = [];
+        $akhirMingguDepan = $today->copy()->addDays(7)->endOfDay();
 
         foreach ($jadwalPerawatan as $item) {
+            if (empty($item->tanggal_perawatan)) {
+                continue;
+            }
+
             $tgl = Carbon::parse($item->tanggal_perawatan)->startOfDay();
             $tanggalFormat = $tgl->format('Y-m-d');
             $tanggalSudahTercatat[$item->id_tanaman_ditanam . '_' . $tanggalFormat] = true;
+
+            // Jadwal yang sudah selesai dikerjakan tidak perlu dimunculkan sebagai pengingat tugas
+            $sudahSelesai = strtolower(trim($item->status ?? '')) === 'selesai';
+            if ($sudahSelesai) {
+                continue;
+            }
 
             $waktuFull = $item->waktu_perawatan
                 ? Carbon::parse($tanggalFormat . ' ' . $item->waktu_perawatan)
                 : $tgl;
 
             $aksi = 'perawatan';
-            $ketLower = strtolower($item->keterangan ?? '');
-            if (str_contains($ketLower, 'siram')) {
+            $ketRaw = trim((string) ($item->keterangan ?? ''));
+            $ketLower = strtolower($ketRaw);
+            $pupuk = trim((string) ($item->jenis_pupuk ?? ''));
+
+            if (strtolower(trim($item->kondisi ?? '')) === 'siap panen' || str_contains($ketLower, 'panen')) {
+                $aksi = 'pengecekan siap panen';
+            } elseif (str_contains($ketLower, 'penyiraman dan pemupukan')) {
+                $aksi = 'penyiraman dan pemupukan' . ($pupuk !== '' && $pupuk !== '-' ? ' (' . $pupuk . ')' : '');
+            } elseif (str_contains($ketLower, 'siram')) {
                 $aksi = 'penyiraman';
-            } elseif (!empty($item->jenis_pupuk) && $item->jenis_pupuk !== '-' || str_contains($ketLower, 'pupuk')) {
-                $aksi = 'pemupukan' . (!empty($item->jenis_pupuk) && $item->jenis_pupuk !== '-' ? ' (' . $item->jenis_pupuk . ')' : '');
-            } elseif (!empty($item->keterangan)) {
-                $aksi = rtrim($item->keterangan, '.');
+            } elseif (($pupuk !== '' && $pupuk !== '-') || str_contains($ketLower, 'pupuk')) {
+                $aksi = 'pemupukan' . ($pupuk !== '' && $pupuk !== '-' ? ' (' . $pupuk . ')' : '');
+            } elseif ($ketRaw !== '' && $ketRaw !== '-') {
+                $aksi = rtrim($ketRaw, '.');
             }
 
-            $belumSelesai = strtolower(trim($item->status ?? '')) !== 'selesai';
-
-            $notifData = [
-                'id'      => 'perawatan_' . $item->id_jadwal,
-                'tipe'    => 'perawatan',
-                'unread'  => $tgl->isToday() && $belumSelesai,
-                'url'     => url('/jadwal-perawatan?id=' . $item->id_tanaman_ditanam . '&tanggal=' . $tanggalFormat),
-                'label'   => 'Jadwal Perawatan',
-                'tanaman' => $item->jenis_bibit,
-                'lokasi'  => $item->lokasi_tanam,
-                'pesan'   => "saatnya melakukan {$aksi} untuk {$item->jenis_bibit}" . ($item->lokasi_tanam ? " ({$item->lokasi_tanam})" : ""),
-                'waktu'   => $tgl->isToday()
-                                ? $waktuFull->diffForHumans()
-                                : strtolower($tgl->translatedFormat('d F')),
-            ];
+            $lokasiTeks = $item->lokasi_tanam ? " ({$item->lokasi_tanam})" : '';
+            $urlJadwal = url('/jadwal-perawatan?id=' . $item->id_tanaman_ditanam . '&tanggal=' . $tanggalFormat . '&month=' . $tgl->month . '&year=' . $tgl->year);
 
             if ($tgl->isToday()) {
-                $hariIni[] = $notifData;
-            } elseif ($tgl->between($startOfWeek, $endOfWeek)) {
-                $mingguIni[] = $notifData;
+                $hariIni[] = [
+                    'id'        => 'perawatan_' . $item->id_jadwal,
+                    'tipe'      => 'perawatan',
+                    'unread'    => true,
+                    'url'       => $urlJadwal,
+                    'label'     => 'Jadwal Perawatan',
+                    'tanaman'   => $item->jenis_bibit,
+                    'lokasi'    => $item->lokasi_tanam,
+                    'pesan'     => "saatnya melakukan {$aksi} untuk {$item->jenis_bibit}{$lokasiTeks}",
+                    'waktu'     => $waktuFull->diffForHumans(),
+                ];
+            } elseif ($tgl->gt($today) && $tgl->lte($akhirMingguDepan)) {
+                $mingguIniJadwal[] = [
+                    'sort_date' => $tanggalFormat . ' ' . ($item->waktu_perawatan ?? '08:00:00'),
+                    'id'        => 'perawatan_' . $item->id_jadwal,
+                    'tipe'      => 'perawatan',
+                    'unread'    => false,
+                    'url'       => $urlJadwal,
+                    'label'     => 'Jadwal Perawatan',
+                    'tanaman'   => $item->jenis_bibit,
+                    'lokasi'    => $item->lokasi_tanam,
+                    'pesan'     => "dijadwalkan {$aksi} untuk {$item->jenis_bibit}{$lokasiTeks}",
+                    'waktu'     => strtolower($tgl->translatedFormat('l, d F')),
+                ];
             }
         }
 
-        // 3. Bangkitkan jadwal perawatan otomatis (penyiraman & pemupukan) + info panen dari tanaman_ditanam
+        // 3. Bangkitkan jadwal perawatan otomatis sesuai aturan TanamanController + info panen
         $tanamanUser = DB::table('tanaman_ditanam')
             ->where('id_pemilik_tanaman', $userId)
             ->get();
@@ -247,11 +275,13 @@ class NotifikasiController extends Controller
             }
 
             $kriteria = self::ambilKriteria($tanaman->jenis_bibit);
-            $usiaPanen = $kriteria && (int) $kriteria->usia_panen > 0
-                ? (int) $kriteria->usia_panen
-                : 30;
+            if (!$kriteria || (int) $kriteria->usia_panen <= 0) {
+                continue;
+            }
 
+            $usiaPanen = (int) $kriteria->usia_panen;
             $tanggalTanam = Carbon::parse($tanaman->tanggal_tanam)->startOfDay();
+            $lokasiTeks = $tanaman->lokasi_tanam ? " ({$tanaman->lokasi_tanam})" : '';
 
             for ($hari = 0; $hari <= $usiaPanen; $hari++) {
                 $tglJadwal = $tanggalTanam->copy()->addDays($hari);
@@ -262,8 +292,10 @@ class NotifikasiController extends Controller
                     continue;
                 }
 
-                // Hanya ambil jadwal untuk hari ini atau minggu ini
-                if (!$tglJadwal->isToday() && !$tglJadwal->between($startOfWeek, $endOfWeek)) {
+                // Hanya ambil jadwal untuk hari ini atau 7 hari ke depan
+                $isHariIni = $tglJadwal->isToday();
+                $isMingguIni = $tglJadwal->gt($today) && $tglJadwal->lte($akhirMingguDepan);
+                if (!$isHariIni && !$isMingguIni) {
                     continue;
                 }
 
@@ -291,50 +323,62 @@ class NotifikasiController extends Controller
                 }
 
                 $waktuFull = Carbon::parse($tanggalFormat . ' ' . $jam);
+                $urlJadwal = url('/jadwal-perawatan?id=' . $tanaman->id_tanaman_ditanam . '&tanggal=' . $tanggalFormat . '&month=' . $tglJadwal->month . '&year=' . $tglJadwal->year);
 
-                $notifAuto = [
-                    'id'      => 'auto_' . $tanaman->id_tanaman_ditanam . '_' . $tanggalFormat,
-                    'tipe'    => 'perawatan',
-                    'unread'  => $tglJadwal->isToday(),
-                    'url'     => url('/jadwal-perawatan?id=' . $tanaman->id_tanaman_ditanam . '&tanggal=' . $tanggalFormat),
-                    'label'   => 'Jadwal Perawatan',
-                    'tanaman' => $tanaman->jenis_bibit,
-                    'lokasi'  => $tanaman->lokasi_tanam,
-                    'pesan'   => "saatnya melakukan {$aksi} untuk {$tanaman->jenis_bibit}" . ($tanaman->lokasi_tanam ? " ({$tanaman->lokasi_tanam})" : ""),
-                    'waktu'   => $tglJadwal->isToday()
-                                    ? $waktuFull->diffForHumans()
-                                    : strtolower($tglJadwal->translatedFormat('d F')),
-                ];
-
-                if ($tglJadwal->isToday()) {
-                    $hariIni[] = $notifAuto;
+                if ($isHariIni) {
+                    $hariIni[] = [
+                        'id'        => 'auto_' . $tanaman->id_tanaman_ditanam . '_' . $tanggalFormat,
+                        'tipe'      => 'perawatan',
+                        'unread'    => true,
+                        'url'       => $urlJadwal,
+                        'label'     => 'Jadwal Perawatan',
+                        'tanaman'   => $tanaman->jenis_bibit,
+                        'lokasi'    => $tanaman->lokasi_tanam,
+                        'pesan'     => "saatnya melakukan {$aksi} untuk {$tanaman->jenis_bibit}{$lokasiTeks}",
+                        'waktu'     => $waktuFull->diffForHumans(),
+                    ];
                 } else {
-                    $mingguIni[] = $notifAuto;
+                    $mingguIniJadwal[] = [
+                        'sort_date' => $tanggalFormat . ' ' . $jam,
+                        'id'        => 'auto_' . $tanaman->id_tanaman_ditanam . '_' . $tanggalFormat,
+                        'tipe'      => 'perawatan',
+                        'unread'    => false,
+                        'url'       => $urlJadwal,
+                        'label'     => 'Jadwal Perawatan',
+                        'tanaman'   => $tanaman->jenis_bibit,
+                        'lokasi'    => $tanaman->lokasi_tanam,
+                        'pesan'     => "dijadwalkan {$aksi} untuk {$tanaman->jenis_bibit}{$lokasiTeks}",
+                        'waktu'     => strtolower($tglJadwal->translatedFormat('l, d F')),
+                    ];
                 }
             }
 
             // Cek estimasi panen H-3 sampai hari H
-            if ($kriteria && !empty($kriteria->usia_panen)) {
-                $estimasiPanen = $tanggalTanam->copy()->addDays((int) $kriteria->usia_panen);
-                $sisaHari = $today->diffInDays($estimasiPanen, false);
+            $estimasiPanen = $tanggalTanam->copy()->addDays($usiaPanen);
+            $sisaHari = $today->diffInDays($estimasiPanen, false);
 
-                if ($sisaHari >= 0 && $sisaHari <= 3) {
-                    $teksPanen = $sisaHari === 0
-                        ? "hari ini memasuki estimasi panen {$tanaman->jenis_bibit}!"
-                        : "estimasi panen {$tanaman->jenis_bibit} dalam {$sisaHari} hari lagi";
+            if ($sisaHari >= 0 && $sisaHari <= 3) {
+                $teksPanen = $sisaHari === 0
+                    ? "hari ini memasuki estimasi panen {$tanaman->jenis_bibit}!"
+                    : "estimasi panen {$tanaman->jenis_bibit} dalam {$sisaHari} hari lagi";
 
-                    array_unshift($hariIni, [
-                        'id'      => 'panen_' . $tanaman->id_tanaman_ditanam,
-                        'tipe'    => 'panen',
-                        'unread'  => true,
-                        'url'     => url('/jadwal-perawatan?id=' . $tanaman->id_tanaman_ditanam),
-                        'label'   => 'Info Panen',
-                        'tanaman' => $tanaman->jenis_bibit,
-                        'pesan'   => $teksPanen,
-                        'waktu'   => 'Hari ini',
-                    ]);
-                }
+                array_unshift($hariIni, [
+                    'id'      => 'panen_' . $tanaman->id_tanaman_ditanam,
+                    'tipe'    => 'panen',
+                    'unread'  => true,
+                    'url'     => url('/jadwal-perawatan?id=' . $tanaman->id_tanaman_ditanam . '&tanggal=' . $estimasiPanen->format('Y-m-d') . '&month=' . $estimasiPanen->month . '&year=' . $estimasiPanen->year),
+                    'label'   => 'Info Panen',
+                    'tanaman' => $tanaman->jenis_bibit,
+                    'pesan'   => $teksPanen,
+                    'waktu'   => 'Hari ini',
+                ]);
             }
+        }
+
+        usort($mingguIniJadwal, fn ($a, $b) => strcmp($a['sort_date'], $b['sort_date']));
+        foreach ($mingguIniJadwal as $jadwalItem) {
+            unset($jadwalItem['sort_date']);
+            $mingguIni[] = $jadwalItem;
         }
 
         return [

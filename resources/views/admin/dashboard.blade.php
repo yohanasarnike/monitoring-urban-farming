@@ -132,6 +132,15 @@
             align-items: center;
             gap: 8px;
             cursor: pointer;
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.2s;
+            user-select: none;
+        }
+
+        .nav-profile:hover {
+            color: #95d5b2;
         }
 
         .nav-profile i {
@@ -276,13 +285,27 @@
                 </span>
                 Notifikasi
             </a>
-            {{-- <a href=""><i class="fa-regular fa-user"></i> Profil</a> --}}
-            <form action="{{ route('admin.logout') }}" method="POST" style="display: inline;">
-                @csrf
-                <!-- <button type="submit" style="background: none; border: none; color: inherit; font: inherit; cursor: pointer; padding: 0 10px;">
-                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
-                </button> -->
-            </form>
+            <div class="profile-wrapper">
+                <div class="nav-profile" onclick="toggleProfile()">
+                    <i class="fa-regular fa-user"></i>
+                    <span>Profil</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>
+                </div>
+
+                <div class="profile-dropdown" id="profileDropdown">
+                    <span class="profile-name">
+                        {{ Auth::user()->nama ?? Auth::user()->username }}
+                    </span>
+
+                    <form action="{{ route('admin.logout') }}" method="POST">
+                        @csrf
+                        <button type="submit">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Keluar</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 

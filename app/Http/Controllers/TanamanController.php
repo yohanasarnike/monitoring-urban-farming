@@ -199,6 +199,49 @@ class TanamanController extends Controller
     }
 
     /**
+     * Melampirkan data estimasi panen pada koleksi tanaman.
+     */
+    private function lampirkanEstimasiPanen($daftarTanaman)
+    {
+        Carbon::setLocale('id');
+        $hariIni = Carbon::today();
+
+        foreach ($daftarTanaman as $tanaman) {
+            $kriteria = $this->ambilKriteria($tanaman->jenis_bibit);
+
+            $tanaman->estimasi_panen = null;
+            $tanaman->status_estimasi_panen = null;
+            $tanaman->persen_panen = 0;
+
+            if (
+                $kriteria &&
+                $kriteria->usia_panen !== null &&
+                (int) $kriteria->usia_panen > 0 &&
+                $tanaman->tanggal_tanam
+            ) {
+                $usiaPanen = (int) $kriteria->usia_panen;
+                $tanggalTanam = Carbon::parse($tanaman->tanggal_tanam)->startOfDay();
+                $estimasiPanen = $tanggalTanam->copy()->addDays($usiaPanen);
+
+                $tanaman->estimasi_panen = $estimasiPanen;
+
+                $umurHari = max(0, $tanggalTanam->diffInDays($hariIni, false));
+                $tanaman->persen_panen = min(100, (int) round(($umurHari / $usiaPanen) * 100));
+
+                $selisihHari = $hariIni->diffInDays($estimasiPanen, false);
+
+                if ($selisihHari > 0) {
+                    $tanaman->status_estimasi_panen = $selisihHari . ' hari lagi';
+                } elseif ($selisihHari === 0) {
+                    $tanaman->status_estimasi_panen = 'Estimasi panen hari ini';
+                } else {
+                    $tanaman->status_estimasi_panen = 'Sudah melewati estimasi ' . abs($selisihHari) . ' hari';
+                }
+            }
+        }
+    }
+
+    /**
      * Dashboard.
      */
     public function index()
@@ -215,6 +258,8 @@ class TanamanController extends Controller
             $idPemilik
         )->get();
 
+        $this->lampirkanEstimasiPanen($tanamanAktif);
+
         if ($idPemilik && $tanamanAktif->isEmpty() && !session()->has('sudah_cek_tanaman')) {
             session(['sudah_cek_tanaman' => true]);
             return redirect('/tanaman/tambah');
@@ -229,7 +274,7 @@ class TanamanController extends Controller
 
         $notifAktif = collect($notifData['hariIni'])
             ->merge(collect($notifData['mingguIni'])->where('tipe', 'konsultasi'))
-            ->filter(fn ($item) => !empty($item['unread']))
+            ->filter(fn($item) => !empty($item['unread']))
             ->values();
 
         $notifIds = $notifAktif->pluck('id')->values()->all();
@@ -328,6 +373,8 @@ class TanamanController extends Controller
             'id_pemilik_tanaman',
             $idPemilik
         )->get();
+
+        $this->lampirkanEstimasiPanen($tanamanAktif);
 
         $daftarTanaman = $tanamanAktif;
         $tanamanPilih = null;
@@ -443,7 +490,11 @@ class TanamanController extends Controller
             ]);
 
             if (!$perawatan->exists) {
-                $perawatan->waktu_perawatan = '08:00:00';
+                $perawatan->waktu_perawatan = $request->input('waktu_perawatan', '08:00:00');
+                $perawatan->jenis_pupuk = $request->input('jenis_pupuk', '-');
+                if ($request->filled('jadwal_keterangan')) {
+                    $perawatan->keterangan = $request->jadwal_keterangan;
+                }
             }
         }
 
@@ -475,6 +526,8 @@ class TanamanController extends Controller
 
         if ($request->filled('catatan_harian')) {
             $perawatan->keterangan = $request->catatan_harian;
+        } elseif (empty($perawatan->keterangan) && $request->filled('jadwal_keterangan')) {
+            $perawatan->keterangan = $request->jadwal_keterangan;
         }
 
         // Mencatat tanggal dan waktu terakhir pengguna update perawatan
