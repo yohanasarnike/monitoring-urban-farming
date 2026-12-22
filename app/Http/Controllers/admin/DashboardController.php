@@ -31,117 +31,6 @@ class DashboardController extends Controller
         return view('tanaman.kelolaDataTanaman', compact('dataTanaman'));
     }
 
-    // public function storeKriteria(Request $request)
-    // {
-    //     $validated = $request->validate([
-    //         'nama_tanaman' => 'required|string|max:150',
-    //         'usia_panen'   => 'nullable|numeric',
-    //         'pH_min'       => 'nullable|numeric',
-    //         'pH_max'       => 'nullable|numeric',
-    //         'suhu_min'     => 'nullable|numeric',
-    //         'suhu_max'     => 'nullable|numeric',
-    //     ]);
-
-    //     KriteriaTanaman::create($validated);
-
-    //     return redirect()->route('admin.kelola-data')
-    //         ->with('success', 'Data tanaman berhasil ditambahkan ke database.');
-    // }
-
-    // public function updateKriteria(Request $request, $id)
-    // {
-    //     $validated = $request->validate([
-    //         'nama_tanaman' => 'required|string|max:150',
-    //         'usia_panen'   => 'nullable|numeric',
-    //         'pH_min'       => 'nullable|numeric',
-    //         'pH_max'       => 'nullable|numeric',
-    //         'suhu_min'     => 'nullable|numeric',
-    //         'suhu_max'     => 'nullable|numeric',
-    //     ]);
-
-    //     $tanaman = KriteriaTanaman::findOrFail($id);
-    //     $tanaman->update($validated);
-
-    //     return redirect()->route('admin.kelola-data')
-    //         ->with('success', 'Data tanaman berhasil diperbarui di database.');
-    // }
-
-    // public function storeKriteria(Request $request)
-    // {
-    //     $validated = $request->validate([
-    //         'nama_tanaman' => 'required|string|max:150',
-    //         'usia_panen'   => 'nullable|numeric',
-    //         'pH_min'       => 'nullable|numeric',
-    //         'pH_max'       => 'nullable|numeric',
-    //         'suhu_min'     => 'nullable|numeric',
-    //         'suhu_max'     => 'nullable|numeric',
-    //     ], [
-    //         'nama_tanaman.required' => 'Nama tanaman wajib diisi.',
-    //     ]);
-
-
-    //     $namaRapih = trim($validated['nama_tanaman']);
-
-    //     $sudahAda = KriteriaTanaman::whereRaw(
-    //         'LOWER(TRIM(nama_tanaman)) = ?',
-    //         [strtolower($namaRapih)]
-    //     )->exists();
-
-    //     if ($sudahAda) {
-    //         return back()
-    //             ->withInput()
-    //             ->withErrors([
-    //                 'nama_tanaman' => 'Tanaman "' . $namaRapih . '" sudah ada di database, tidak bisa ditambahkan lagi.',
-    //             ]);
-    //     }
-        
-
-    //     $validated['nama_tanaman'] = $namaRapih;
-
-    //     KriteriaTanaman::create($validated);
-
-    //     return redirect()->route('admin.kelola-data')
-    //         ->with('success', 'Data tanaman berhasil ditambahkan ke database.');
-    // }
-
-    // public function updateKriteria(Request $request, $id)
-    // {
-    //     $validated = $request->validate([
-    //         'nama_tanaman' => 'required|string|max:150',
-    //         'usia_panen'   => 'nullable|numeric',
-    //         'pH_min'       => 'nullable|numeric',
-    //         'pH_max'       => 'nullable|numeric',
-    //         'suhu_min'     => 'nullable|numeric',
-    //         'suhu_max'     => 'nullable|numeric',
-    //     ], [
-    //         'nama_tanaman.required' => 'Nama tanaman wajib diisi.',
-    //     ]);
-
-    //     $tanaman = KriteriaTanaman::findOrFail($id);
-    //     $namaRapih = trim($validated['nama_tanaman']);
-
-    //     $sudahAda = KriteriaTanaman::whereRaw(
-    //         'LOWER(TRIM(nama_tanaman)) = ?',
-    //         [strtolower($namaRapih)]
-    //     )
-    //         ->where('id_tanaman', '!=', $id)
-    //         ->exists();
-
-    //     if ($sudahAda) {
-    //         return back()
-    //             ->withInput()
-    //             ->withErrors([
-    //                 'nama_tanaman' => 'Nama tanaman "' . $namaRapih . '" sudah digunakan oleh data lain.',
-    //             ]);
-    //     }
-
-    //     $validated['nama_tanaman'] = $namaRapih;
-    //     $tanaman->update($validated);
-
-    //     return redirect()->route('admin.kelola-data')
-    //         ->with('success', 'Data tanaman berhasil diperbarui di database.');
-    // }
-
     public function storeKriteria(Request $request)
     {
         $validated = $request->validate([
@@ -296,9 +185,7 @@ class DashboardController extends Controller
                 );
         }, 'daftar_tanaman');
 
-        // ==========================================
-        // PENCARIAN NAMA, EMAIL, DAN JENIS TANAMAN
-        // ==========================================
+
 
         if ($search !== '') {
 
@@ -325,50 +212,12 @@ class DashboardController extends Controller
             });
         }
 
-        // ==========================================
-        // FILTER BERDASARKAN KONDISI DAN TANGGAL
-        // ==========================================
-
-        if ($kondisi !== '' || $tanggal !== '') {
-
-            $query->whereExists(function ($subquery) use ($kondisi, $tanggal) {
-
-                $subquery->select(DB::raw(1))
-                    ->from('perawatan as pr')
-                    ->join(
-                        'tanaman_ditanam as td',
-                        'td.id_tanaman_ditanam',
-                        '=',
-                        'pr.id_tanaman_ditanam'
-                    )
-                    ->whereColumn(
-                        'td.id_pemilik_tanaman',
-                        'p.id_pemilik_tanaman'
-                    );
-
-                // Filter kondisi tanaman
-                if ($kondisi !== '') {
-                    $subquery->where('pr.kondisi', $kondisi);
-                }
-
-                // Filter tanggal perawatan
-                if ($tanggal !== '') {
-                    $subquery->whereDate(
-                        'pr.tanggal_perawatan',
-                        $tanggal
-                    );
-                }
-            });
-        }
-
         // Mengambil pengguna sesuai pencarian dan filter
         $pengguna = $query
             ->orderBy('p.username')
             ->get();
 
-        // ==========================================
-        // MENGHITUNG STATISTIK MONITORING
-        // ==========================================
+
 
         // Total tanaman yang dimiliki seluruh pengguna
         $totalDipantau = DB::table('tanaman_ditanam as td')
@@ -412,10 +261,6 @@ class DashboardController extends Controller
             ])
             ->count();
 
-        /*
-         * Sementara masih 0 karena nama kolom status
-         * Selesai Dikerjakan pada tabel perawatan belum diketahui.
-         */
         $perawatanSelesai = 0;
 
         return view(

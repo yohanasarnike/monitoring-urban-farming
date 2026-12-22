@@ -30,13 +30,9 @@ class AdminController extends Controller
     public function monitoring(Request $request)
     {
         $search = trim($request->query('search', ''));
-        $kondisi = $request->query('kondisi', '');
-        $tanggal = $request->query('tanggal', '');
 
         $request->validate([
             'search' => 'nullable|string|max:255',
-            'kondisi' => 'nullable|in:Sehat,Perhatian,Terkena Hama',
-            'tanggal' => 'nullable|date',
         ]);
 
         $query = DB::table('pemilik_tanaman as p')
@@ -73,35 +69,6 @@ class AdminController extends Controller
             });
         }
 
-        // Filter berdasarkan kondisi dan tanggal perawatan
-        if ($kondisi !== '' || $tanggal !== '') {
-            $query->whereExists(function ($subquery) use ($kondisi, $tanggal) {
-                $subquery->select(DB::raw(1))
-                    ->from('perawatan as pr')
-                    ->join(
-                        'tanaman_ditanam as td',
-                        'td.id_tanaman_ditanam',
-                        '=',
-                        'pr.id_tanaman_ditanam'
-                    )
-                    ->whereColumn(
-                        'td.id_pemilik_tanaman',
-                        'p.id_pemilik_tanaman'
-                    );
-
-                if ($kondisi !== '') {
-                    $subquery->where('pr.kondisi', $kondisi);
-                }
-
-                if ($tanggal !== '') {
-                    $subquery->whereDate(
-                        'pr.tanggal_perawatan',
-                        $tanggal
-                    );
-                }
-            });
-        }
-
         $pengguna = $query->orderBy('p.username')->get();
 
         // Total tanaman yang dipantau
@@ -133,14 +100,21 @@ class AdminController extends Controller
             ->whereNotNull('pr.tanggal_perawatan');
 
         $kondisiSehat = (clone $rekapPerawatan)
-            ->where('pr.kondisi', 'Sehat')
+            ->whereIn('pr.kondisi', ['Sehat', 'Baik', 'Cukup Baik'])
             ->count();
 
         $terkenaHama = (clone $rekapPerawatan)
-            ->whereIn('pr.kondisi', ['Perhatian', 'Terkena Hama'])
+            ->whereIn('pr.kondisi', [
+                'Perhatian',
+                'Perlu Perhatian',
+                'Kurang Baik',
+                'Terkena Hama'
+            ])
             ->count();
 
-        $perawatanSelesai = 0;
+        $perawatanSelesai = (clone $rekapPerawatan)
+            ->where('pr.status', 'Selesai')
+            ->count();
 
         return view(
             'admin.monitoring',
@@ -153,6 +127,7 @@ class AdminController extends Controller
             )
         );
     }
+
 
 
     // ==========================================
@@ -443,21 +418,6 @@ class AdminController extends Controller
                 ];
             })
             ->values();
-
-        // Pencarian konsultasi berdasarkan nama dan email
-        if ($search !== '') {
-            $groupedByUser = $groupedByUser
-                ->filter(function ($u) use ($search) {
-                    return str_contains(
-                        strtolower($u->username),
-                        strtolower($search)
-                    ) || str_contains(
-                        strtolower($u->email ?? ''),
-                        strtolower($search)
-                    );
-                })
-                ->values();
-        }
 
         $countBelum = $groupedByUser
             ->where('status', 'belum_ditangani')

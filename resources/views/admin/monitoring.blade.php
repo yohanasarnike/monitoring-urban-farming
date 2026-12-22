@@ -248,6 +248,26 @@
             background: #1e573f;
         }
 
+        .btn-reset {
+            height: 42px;
+            padding: 0 14px;
+            border: 1px solid #dce4de;
+            border-radius: 8px;
+            background: #f8faf9;
+            color: #4c5c51;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .btn-reset:hover {
+            background: #eef3ef;
+        }
+
         .search-wrapper {
             position: relative;
             width: 100%;
@@ -666,16 +686,17 @@
 
         <div class="filter-card">
 
-            <form action="{{ url()->current() }}" method="GET" class="filter-form" id="filterForm">
+            <form action="{{ route('admin.monitoring') }}" method="GET" class="filter-form" id="filterForm">
 
                 <div class="filter-group search-group">
 
-                    <label for="search">Cari Pengguna</label>
+                    <label for="search">Cari Pengguna / Tanaman</label>
 
                     <div class="search-wrapper">
 
-                        <input type="text" id="search" placeholder="Ketik nama pengguna..." value=""
-                            autocomplete="off" aria-label="Cari nama atau email pengguna" aria-autocomplete="list"
+                        <input type="text" id="search" name="search" placeholder="Ketik nama pengguna, email, atau tanaman..."
+                            value="{{ request('search') }}" autocomplete="off"
+                            aria-label="Cari nama pengguna, email, atau tanaman" aria-autocomplete="list"
                             aria-expanded="false" aria-controls="suggestionBox">
 
                         <div class="suggestion-box" id="suggestionBox" role="listbox">
@@ -685,14 +706,31 @@
 
                 </div>
 
+                {{-- <div class="filter-group condition-group">
+                    <label for="kondisi">Kondisi</label>
+                    <select id="kondisi" name="kondisi">
+                        <option value="">Semua Kondisi</option>
+                        <option value="Sehat" {{ request('kondisi') === 'Sehat' ? 'selected' : '' }}>Sehat / Baik</option>
+                        <option value="Perlu Perhatian" {{ in_array(request('kondisi'), ['Perhatian', 'Perlu Perhatian']) ? 'selected' : '' }}>Perlu Perhatian</option>
+                        <option value="Terkena Hama" {{ request('kondisi') === 'Terkena Hama' ? 'selected' : '' }}>Terkena Hama</option>
+                        <option value="Siap Panen" {{ request('kondisi') === 'Siap Panen' ? 'selected' : '' }}>Siap Panen</option>
+                    </select>
+                </div>
 
-
-
-
+                <div class="filter-group date-group">
+                    <label for="tanggal">Tanggal Perawatan</label>
+                    <input type="date" id="tanggal" name="tanggal" value="{{ request('tanggal') }}">
+                </div> --}}
 
                 <button type="submit" class="btn-filter">
                     ▼ Filter
                 </button>
+
+                {{-- @if(request('search') || request('kondisi') || request('tanggal'))
+                    <a href="{{ route('admin.monitoring') }}" class="btn-reset">
+                        Reset
+                    </a>
+                @endif --}}
 
             </form>
 
@@ -717,8 +755,10 @@
             <div class="user-list" id="userList">
 
                 @forelse ($pengguna as $user)
-                    <div class="user-card" data-name="{{ strtolower($user->nama ?? ($user->username ?? 'Pengguna')) }}"
-                        data-email="{{ strtolower($user->email ?? '') }}">
+                    <div class="user-card"
+                        data-name="{{ strtolower($user->nama ?? ($user->username ?? 'Pengguna')) }}"
+                        data-email="{{ strtolower($user->email ?? '') }}"
+                        data-tanaman="{{ strtolower($user->daftar_tanaman ?? '') }}">
 
                         <div class="user-info">
 
@@ -734,6 +774,9 @@
 
                                 <p>
                                     {{ $user->email ?? 'Pengguna Urban Farming' }}
+                                    @if(!empty($user->daftar_tanaman))
+                                        • 🌱 {{ $user->daftar_tanaman }}
+                                    @endif
                                 </p>
 
                             </div>
@@ -789,8 +832,9 @@
 
                     const name = normalizeText(card.dataset.name);
                     const email = normalizeText(card.dataset.email);
+                    const tanaman = normalizeText(card.dataset.tanaman);
 
-                    return name.includes(keyword) || email.includes(keyword);
+                    return name.includes(keyword) || email.includes(keyword) || tanaman.includes(keyword);
 
                 });
 
@@ -804,11 +848,13 @@
 
                     const name = normalizeText(card.dataset.name);
                     const email = normalizeText(card.dataset.email);
+                    const tanaman = normalizeText(card.dataset.tanaman);
 
                     const matches =
                         keyword === '' ||
                         name.includes(keyword) ||
-                        email.includes(keyword);
+                        email.includes(keyword) ||
+                        tanaman.includes(keyword);
 
                     card.style.display = matches ? 'flex' : 'none';
 
@@ -1045,9 +1091,7 @@
 
             });
 
-            searchInput.value = '';
-
-            filterUserList('');
+            filterUserList(normalizeText(searchInput.value));
 
             hideSuggestions();
 
